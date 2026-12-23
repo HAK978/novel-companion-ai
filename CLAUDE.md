@@ -30,7 +30,7 @@ character questions are answered through search.
   summaries are missing (it then searches within its scope); a chapter past the reader is
   refused before any search. One keyword used to decide scope and evidence together: "so far"
   meant the last 10 chapters and "the last 100" silently became 60 (Codex's second audit,
-  `handoff/2026-10-26-codex-design-audit.md`). Summaries pass through the strict check before
+  `handoff/2026-10-26-codex-design-audit.md`). Summaries pass through the name check before
   they reach the model or `sources` (`_withheld_summaries`). /query reports `source` ("chapter
   summaries" or "passages") and `scope`; /summarize reports `source` and `covered`.
   Downstream failures are errors, never empty results (`_check`; proxies relay the status with
@@ -43,8 +43,8 @@ character questions are answered through search.
   `_window_fits`, the model's own tokenizer; lossless) → embed the windows
   (all-MiniLM-L6-v2, Chroma's ONNX build; bulk ingests embed 32 chapters per call in
   `_ingest_chapters()`) → store the windows in ChromaDB (`chunk_index`, `window_index`) →
-  the chapter's words in `book_words` (where each word first appears, and first appears in
-  lowercase; `words.py`) → chapter record in
+  the chapter's words in `book_words` (where each word first appears, and how often it is used
+  as a name and in lowercase; `words.py`) → chapter record in
   PostgreSQL → optional entity extraction via generation service. Source adapters in
   `adapters/` (local_json handles nested dirs via rglob, epub). Chapter summaries: the
   `summary-worker` (Celery queue `summaries`) writes one per chapter through generation's
@@ -55,13 +55,11 @@ character questions are answered through search.
   returns the whole chunks they belong to, each once, ranked by its best window
   (`search.py`); spoiler filter `chapter_number <= current_chapter`, optional `min_chapter`
   floor, adaptive n_results, character lookup from PostgreSQL. `/withhold-unread-names`:
-  takes out of a text the names the book first uses after the reader's chapter (words it
-  never writes in lowercase, from `book_words`), ignoring the reader's own words and the
-  book's title. With `strict` (used for chapter summaries) it also takes out capitalized
-  words opening no sentence that the book first uses later in any case: chapter 33's summary
-  said "exploring the Underworld", a word first in the book at chapter 250 and in lowercase
-  at 254, which the names-only rule let through. `names.py`: from a longer name when a name
-  is left ("his wife, Beryl Garcia" → "his wife, Beryl"), otherwise the whole sentence.
+  takes out of a text the names the book first uses after the reader's chapter (from
+  `book_words`), ignoring the reader's own words and the book's title. A name is a word the book
+  uses as one at least 3 times as often as in lowercase (`words.is_name`). `names.py`: from a
+  longer name when a name is left ("his wife, Beryl Garcia" → "his wife, Beryl"), otherwise the
+  whole sentence.
 - **Generation** (8003) — `services/generation/`. One OpenAI-compatible client
   (`llm_client.py`) configured by `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY`; the default
   is the compose `vllm` service (`http://vllm:8000/v1`, host port 8004) serving
@@ -103,8 +101,9 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   -d '{"novel_id": N}'` (add `"up_to": M` to go further). ~0.7 s per chapter with 16 model calls
   in flight (`SUMMARY_PARALLEL`; 8 was ~2.4 s). After changing the name check:
   `docker compose exec ingestion python -c "from tasks import recheck_summary_flags as r; print(r(N))"`.
-  A novel ingested before `book_words` existed needs `rebuild_word_index(N)` the same way
-  (from its indexed chapters; ~80 s for Shadow Slave), then a recheck.
+  After changing how words are read (`words.py`), or for a novel ingested before migration 009,
+  run `rebuild_word_index(N)` the same way (from its indexed chapters; about 35 s for Shadow
+  Slave), then a recheck.
 - **Bulk ingest:** POST /ingest/from-source with `extract_entities: false` (default) and a
   `source_path` under `/novels` (host `NOVEL_DATA_DIR`). ~0.22 s/chapter: Shadow Slave's 3,026
   chapters in 11 min (31 min on 2026-10-27 with the machine fully loaded; chapter 476 is empty
@@ -133,8 +132,8 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   earliest chapter, and a character's description comes from its earliest chapter. Aliases
   live in `character_aliases` with their reveal chapter; reads filter on it for both
   matching and display.
-- **`current_chapter` is required** on every character endpoint (it defaulted to 9999: the
-  filter failed open). **`novel_id` is required** end to end and NOT NULL in every table.
+- **`current_chapter` is required** on every character endpoint and on /summarize (it
+  defaulted to 9999, and to the end of the range asked for: the filter failed open). **`novel_id` is required** end to end and NOT NULL in every table.
 - **Frontend state belongs to one novel and position.** Ask is keyed by novel and hides
   answers asked at a later chapter after a rewind; Summary is keyed by novel and chapter; the
   progress form is keyed by novel and saved chapter and cannot save before the novel's
@@ -147,9 +146,7 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   book; a new table with a `novel_id` fails the delete test until the library has rows in it. The
   unit tests fake the database, so their SQL never runs: moving the spoiler limit by one chapter
   went unnoticed in 15 of 25 places, and a delete that emptied every novel passed them and the
-  end-to-end tests. Known leaks are `xfail(strict)` at the end of the file: names the book writes in
-  lowercase even once, names under three letters or with accents, and `/summarize` without a
-  `current_chapter`.
+  end-to-end tests. Write a leak found and not yet fixed there as an `xfail(strict)` test.
 - **No blocking calls in `async def` handlers** (`tests/test_event_loop.py` enforces this):
   use plain `def` handlers or `run_in_threadpool`.
 - **Chapter numbers are reading order** and the spoiler filter trusts them. The JSON adapter
@@ -216,9 +213,17 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   ingestion and retrieval (tests/test_words.py fails on drift); names ending in s reduce too
   ("Nephis" → "nephi"), harmlessly, since both sides reduce alike. Measured: on the Hound's
   chapter-14 question the model added "Garcia" in 7 of 24 answers; all were withheld, and 141
-  evaluated answers named no one the reader had not met (3 had, before). Only names are checked
-  (words the book never writes in lowercase): a hint without a name gets through (at chapter
-  11, "the brother, Rodger" hints at Stapleton's identity; Rodger is named in chapter 2).
+  evaluated answers named no one the reader had not met (3 had, before). A name used to be a word
+  never written in lowercase, which one typo in 3,000 chapters undid, and names of two letters or
+  with accents were never looked at. Under the 3-to-1 rule the later names caught at chapter 50,
+  600 and 1291 of Shadow Slave went from 63, 68 and 69% to 97, 93 and 85% (names used 60+ times),
+  and it takes out nothing more: 2 words in 1,405 stored summaries, and in 1,741 stored Hound
+  answers the same 3 "Garcia". Any ratio from 1 to 20 gives the same. Tried and dropped: taking out
+  every capitalized word first used later (95 more words from those answers, mostly "Passage"), and
+  dating a name from its first use as a name (removed "Nephis" in the chapter that introduces her).
+  Still through: a name that is also a word the reader has met in lowercase, and a hint without a
+  name (at chapter 11, "the brother, Rodger" hints at Stapleton's identity; Rodger is named in
+  chapter 2).
 - **Chapter summaries get who-did-what wrong about 1 time in 5.** Read against their chapters:
   Shadow Slave 19 of 25 accurate, the 5 wrong ones mostly crediting an event to the wrong
   character; the Hound has the same errors. Use them for recaps and for finding where something

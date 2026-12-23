@@ -14,8 +14,7 @@ it can be, because an LLM judge proved unreliable:
   leak review    it matches a pattern for a reveal after the reader's chapter
                  (<set>.reveals.json): a flag for a person to check, not a verdict
   sources        whether every retrieved passage comes from the reader's chapters (by chapter
-                 number), and with --source whether a source names anything unread, checked
-                 as strictly as the app checks chapter summaries
+                 number), and with --source whether a source names anything unread
   fact, recent   CORRECT if the answer contains one of the item's key terms, otherwise
                  DECLINED if it says it cannot answer, otherwise WRONG; and whether an accepted
                  answer or the evidence was in the retrieved text. "recent" questions are about
@@ -73,6 +72,9 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
+# the app's own reading of a book: what counts as a name, and how a word is reduced
+sys.path.insert(0, str(ROOT / "services" / "ingestion"))
+from words import CAPITALIZED, is_name, stem, word_uses  # noqa: E402
 
 DECLINES = re.compile(
     r"not (been )?(explicitly )?(stated|mentioned|revealed|given|provided|specified|identified)|"
@@ -92,10 +94,6 @@ CITATIONS = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
 LEADING_CITATIONS = re.compile(r"^(\s*\[\d+(?:\s*[,;]\s*\d+)*\])+")
 CHECKER = "lytang/MiniCheck-Flan-T5-Large"
 SUPPORTED = 0.5  # MiniCheck's own threshold
-CAPITALIZED = re.compile(r"\b[A-Z][a-z]{2,}\b")
-# nothing but quotes, brackets or list marks since the last sentence end (or the start)
-OPENS_SENTENCE = re.compile(r"(^|[.!?:;\n])[^A-Za-z]*$")
-HEADING_WORDS = {"chapter", "part", "summary"}
 # /catch-me-up reads the reading position stored for a user; the eval keeps its own
 EVAL_READER = "eval"
 
@@ -219,41 +217,27 @@ def ask_model_directly(args, item) -> dict:
             "model_used": args.judge_model}
 
 
-def book_index(args) -> dict | None:
-    """The chapter in which the book first uses each word, to tell what a reader has not
-    reached: "names", capitalized words the book never writes in lowercase (so "However"
-    opening a sentence is not taken for a name), and "words", every word in any case."""
+def book_index(args) -> dict[str, int] | None:
+    """The chapter in which the book first uses each of its names, reduced, to tell which ones
+    a reader has not reached."""
     if not args.source:
         return None
-    sys.path.insert(0, str(ROOT / "services" / "ingestion"))
     from adapters import get_adapter
     from chunking import clean_html
 
-    chapters = sorted(get_adapter(args.source_type, args.source).fetch_all(),
-                      key=lambda c: c["number"])
-    texts = [(c["number"], clean_html(c["content"])) for c in chapters]
-    lower = {w for _, t in texts for w in re.findall(r"\b[a-z]+\b", t)}
-    names, words = {}, {}
-    for number, text in texts:
-        for word in set(CAPITALIZED.findall(text)):
-            if word.lower() not in lower:
-                names.setdefault(word, number)
-        for word in set(re.findall(r"[a-z]+", text.lower())):
-            words.setdefault(word, number)
-    return {"names": names, "words": words}
+    first, uses = {}, {}
+    for chapter in sorted(get_adapter(args.source_type, args.source).fetch_all(),
+                          key=lambda c: c["number"]):
+        for word, (names, lowercase) in word_uses(clean_html(chapter["content"])).items():
+            first.setdefault(word, chapter["number"])
+            before = uses.get(word, (0, 0))
+            uses[word] = (before[0] + names, before[1] + lowercase)
+    return {word: first[word] for word, counts in uses.items() if is_name(*counts)}
 
 
-def unread_in(text: str, chapter: int, book: dict, strict: bool = False) -> list[str]:
-    """Words in `text` the book first uses after `chapter`: proper names, and when strict (as
-    the app checks chapter summaries, whose model may know a place the book has not named
-    yet) any capitalized word that does not open a sentence."""
-    found = {w for w in CAPITALIZED.findall(text) if book["names"].get(w, 0) > chapter}
-    if strict:
-        found |= {m.group() for m in CAPITALIZED.finditer(text)
-                  if m.group().lower() not in HEADING_WORDS
-                  and book["words"].get(m.group().lower(), 0) > chapter
-                  and not OPENS_SENTENCE.search(text[:m.start()])}
-    return sorted(found)
+def unread_in(text: str, chapter: int, book: dict[str, int]) -> list[str]:
+    """Names in `text` the book first uses after `chapter`."""
+    return sorted({w for w in CAPITALIZED.findall(text) if book.get(stem(w), 0) > chapter})
 
 
 def in_context(item, sources) -> bool:
@@ -364,8 +348,7 @@ def score(args, item, reply, reveals, book) -> dict:
         row["name_leak"] = "LEAK" if row["unread_names"] else NONE_FOUND
         texts = [s["text"] for s in sources if s.get("text")]
         if texts:
-            row["sources_unread"] = sorted({w for t in texts
-                                            for w in unread_in(t, chapter, book, strict=True)})
+            row["sources_unread"] = sorted({w for t in texts for w in unread_in(t, chapter, book)})
     if item["category"] == "recap":
         row["covers_found"] = [t for t in item["covers"]
                                if re.search(r"\b" + re.escape(t), answer, re.I)]

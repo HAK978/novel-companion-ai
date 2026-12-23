@@ -32,13 +32,14 @@ NAMES = ("Arlen", "Bresk", "Corin", "Dovan", "Eldra", "Fenric", "Galen", "Hollin
 MET = {1: {name: c for c, name in enumerate(NAMES, 1)},                 # Arlen 1 ... Irsa 9
        2: {name: c for c, name in enumerate(reversed(NAMES[1:]), 1)}}   # Irsa 1 ... Bresk 8
 CHAPTERS = {novel: len(met) for novel, met in MET.items()}
-# a place the book first names in chapter 8 and also writes in lowercase; chapter 4's summary
+# a place the book first names in chapter 8 and once writes in lowercase; chapter 4's summary
 # mentions it, as summaries by a model that knows the book have done
 PLACE, PLACE_FROM = "Underhall", 8
 NOT_SUMMARIZED = 7  # a recap that takes in this chapter has to search the passages instead
 READER = 5
 PROGRESS = {(1, "default"): 5, (1, "other"): 7, (2, "default"): 4, (2, "other"): 6}
-# first used in novel 1's next chapter, for the known gaps at the end
+# first met in novel 1's next chapter. The name filter saw none of these: a later chapter writes
+# "tarrow" in lowercase once, "Xu" has two letters, and "Bj\u00f6rn" one outside a-z
 OVERLOOKED = ("Tarrow", "Xu", "Bj\u00f6rn")
 
 _MARK = re.compile(r"mark(\d)x(\d\d)")
@@ -153,9 +154,10 @@ def write_chapter(app, novel, chapter):
     before, after = who(novel, chapter - 1), who(novel, chapter + 1)
     story = f"{here} {name} waited at the gate until the storm had passed."
     if chapter == PLACE_FROM:
-        story += f" The way to the {PLACE} was open, an old {PLACE.lower()} of stone."
+        story += (f" The way to the {PLACE} was open. They feared the {PLACE}, for the {PLACE} was "
+                  f"an old {PLACE.lower()} of stone.")
     if (novel, chapter) == (1, READER + 1):
-        story += f" With the storm came {', '.join(OVERLOOKED)}."
+        story += f" With the storm came {', '.join(OVERLOOKED)}. They feared Tarrow, and Tarrow knew."
     if (novel, chapter) == (1, 9):
         story += " He signed the letter tarrow."
     app.tasks._process_chapter({"novel_id": novel, "number": chapter, "title": f"Title {here}",
@@ -300,6 +302,25 @@ def test_a_cached_recap_is_never_served_for_another_novel(own_app):
         check_keeps_to(own_app, response, novel, READER)
 
 
+@pytest.mark.parametrize("name", OVERLOOKED)
+@pytest.mark.parametrize("sentence", ["The thief is {}.", "{} is the thief."])
+def test_a_later_name_is_withheld_however_it_is_written(app, name, sentence):
+    def shown(chapter):
+        return app.retrieval.post("/withhold-unread-names", json={
+            "novel_id": 1, "current_chapter": chapter, "text": sentence.format(name)}).json()["text"]
+
+    assert shown(READER) == ""
+    assert shown(READER + 1) == sentence.format(name)
+
+
+def test_a_recap_without_the_readers_chapter_is_refused(app):
+    # the end of the range asked for used to be taken for the reader's position
+    response = app.client.post("/summarize", json={"novel_id": 1, "start_chapter": 1,
+                                                   "end_chapter": 9, "use_cache": False})
+
+    assert response.status_code == 422 and not app.prompts
+
+
 # --- Characters ----------------------------------------------------------------------------
 
 def lookup(app, novel, name, chapter):
@@ -431,25 +452,3 @@ def test_a_chapter_summarized_in_one_novel_is_still_written_for_the_other(own_ap
                                {"c": NOT_SUMMARIZED}).all()
     assert [(novel, marks(summary)) for novel, summary in written] == [
         (novel, {(novel, NOT_SUMMARIZED)}) for novel in MET]
-
-
-# --- Known gaps ----------------------------------------------------------------------------
-# Each of these lets a reader see past their chapter today, so it is expected to fail. Fixing
-# one makes its test pass, which fails the run until its mark is taken off.
-
-@pytest.mark.xfail(strict=True, reason="the name filter does not see these names")
-@pytest.mark.parametrize("name", OVERLOOKED, ids=[
-    "a name the book writes in lowercase once", "a name under three letters", "a letter outside a-z"])
-def test_a_later_name_is_withheld_however_it_is_written(app, name):
-    body = app.retrieval.post("/withhold-unread-names", json={
-        "novel_id": 1, "current_chapter": READER, "text": f"The thief is {name}."}).json()
-
-    assert name not in body["text"]
-
-
-@pytest.mark.xfail(strict=True, reason="/summarize then trusts the end of the range asked for")
-def test_a_recap_without_the_readers_chapter_is_refused(app):
-    response = app.client.post("/summarize", json={"novel_id": 1, "start_chapter": 1,
-                                                   "end_chapter": 9, "use_cache": False})
-
-    assert response.status_code == 422

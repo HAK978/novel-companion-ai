@@ -27,8 +27,8 @@ def book(ingestion_tasks, db_engine, monkeypatch):
 
     def stored():
         with db_engine.connect() as conn:
-            return {w: (first, lower) for w, first, lower in conn.execute(text(
-                "SELECT word, first_chapter, first_lowercase_chapter FROM book_words"))}
+            return {w: (first, names, lowercase) for w, first, names, lowercase in conn.execute(text(
+                "SELECT word, first_chapter, name_uses, lowercase_uses FROM book_words"))}
 
     record.stored = stored
     return record
@@ -41,16 +41,14 @@ def test_each_word_keeps_the_chapter_it_first_appears_in(book):
     book(15, "Beryl Garcia of Costa Rica.")
 
     stored = book.stored()
-    assert stored["beryl"] == (7, None)
-    assert stored["garcia"] == (15, None)
-    assert stored["moor"] == (7, 7)
+    assert [stored[w][0] for w in ("beryl", "garcia", "moor")] == [7, 15, 7]
 
 
-def test_a_word_also_written_in_lowercase_is_not_a_name(book):
-    book(3, "The Hound howled.")
-    book(9, "and the hound came")
+def test_uses_add_up_over_the_chapters(book):
+    book(3, "The Hound howled, and the Hound came.")
+    book(9, "It was a hound.")
 
-    assert book.stored()["hound"] == (3, 9)
+    assert book.stored()["hound"] == (3, 2, 1)
 
 
 @pytest.fixture
@@ -64,10 +62,9 @@ def check(retrieval_main, db_engine, book, monkeypatch):
     book(16, "The Moor was quiet.")
     book(20, "out on the moor")
 
-    def withhold(text, chapter=14, ignore="", strict=False):
+    def withhold(text, chapter=14, ignore=""):
         body = client.post("/withhold-unread-names", json={
-            "novel_id": 1, "current_chapter": chapter, "text": text, "ignore": ignore,
-            "strict": strict}).json()
+            "novel_id": 1, "current_chapter": chapter, "text": text, "ignore": ignore}).json()
         return body["text"], body["withheld"]
     return withhold
 
@@ -87,7 +84,7 @@ def test_the_readers_own_words_stay(check):
     assert check(text, ignore="Who is garcia?") == (text, 0)
 
 
-def test_words_the_book_writes_in_lowercase_are_not_names(check):
+def test_words_the_book_mostly_writes_in_lowercase_are_not_names(check):
     # first used capitalized in chapter 16 ("The Moor"), but an ordinary word
     assert check("The Moor was dark.", chapter=3) == ("The Moor was dark.", 0)
 
@@ -97,16 +94,44 @@ def test_names_the_book_never_uses_are_not_this_checks_business(check):
     assert check("Sebastian fled.") == ("Sebastian fled.", 0)
 
 
-def test_strict_also_takes_out_later_terms_the_book_writes_in_lowercase(check, book):
-    # for summaries: chapter 33's said "exploring the Underworld", first in the book at chapter
-    # 250, in lowercase from 254, so the names-only check let it through
-    book(250, "The Underworld opened.")
+@pytest.mark.parametrize("text", ["Sunny is exploring the Underworld. Beryl waits.",
+                                  "Underworld is its name. Beryl waits."])
+def test_a_name_is_withheld_though_the_book_once_writes_it_in_lowercase(check, book, text):
+    # chapter 33's summary said "exploring the Underworld", first in the book at chapter 250
+    # and in lowercase at 254; and one lowercase typo switched the check off for a character
+    book(250, "They saw the Underworld. It was the Underworld, the true Underworld.")
     book(254, "deep in the underworld")
-    text = "Sunny is exploring the Underworld. Beryl waits."
 
-    assert check(text, chapter=35) == (text, 0)
-    assert check(text, chapter=35, strict=True) == ("Beryl waits.", 1)
-    assert check(text, chapter=260, strict=True) == (text, 0)
+    assert check(text, chapter=35) == ("Beryl waits.", 1)
+    assert check(text, chapter=260) == (text, 0)
+
+
+@pytest.mark.parametrize("name", ["Xu", "Bj\u00f6rn", "O'Brien", "McCoy"])
+def test_short_accented_and_joined_names_are_withheld(check, book, name):
+    book(20, f"Then came {name}.")
+
+    assert check(f"The thief is {name}. Beryl waits.") == ("Beryl waits.", 1)
+    assert check(f"The thief is {name}. Beryl waits.", chapter=20)[1] == 0
+
+
+@pytest.mark.parametrize("name", ["Nephis", "Xu", "Garth"])
+def test_a_possessive_is_the_same_name(check, book, name):
+    # a possessive the book only uses later must not hide someone the reader knows, nor one it
+    # never uses let through someone they do not
+    book(16, f"They met {name}.")
+    book(18, f"It was {name}'s sword.")
+    text = f"He took {name}'s sword. Beryl waits."
+
+    assert check(text, chapter=15) == ("Beryl waits.", 1)
+    assert check(text, chapter=16) == (text, 0)
+
+
+def test_an_apology_is_not_a_name(check, book):
+    # "I'd" is never in lowercase, and Shadow Slave first says it in chapter 37
+    book(37, "He said I'd go, and Mr. Beryl said I'd stay.")
+    text = "I'd say Mr. Beryl is not in what you've read."
+
+    assert check(text) == (text, 0)
 
 
 def test_the_books_title_is_known_to_every_reader(check, book, db_engine):
@@ -115,7 +140,7 @@ def test_the_books_title_is_known_to_every_reader(check, book, db_engine):
     book(2, "the Baskervilles of Baskerville Hall")
     summary = "In chapter 1 of The Hound of the Baskervilles, Holmes waits."
 
-    assert check(summary, chapter=1, strict=True) == (summary, 0)
+    assert check(summary, chapter=1) == (summary, 0)
 
 
 def test_summaries_are_flagged_against_the_book_so_far(ingestion_tasks, book):
@@ -140,8 +165,12 @@ def test_the_record_can_be_rebuilt_from_indexed_chapters(ingestion_tasks, book, 
     monkeypatch.setattr(ingestion_tasks, "_chapter_text",
                         lambda novel_id, n: (f"Chapter {n}", texts[n]))
 
-    assert ingestion_tasks.rebuild_word_index(1) == {"novel_id": 1, "chapters": 2}
-    stored = book.stored()
-    # (the record keys words by their reduced form: "Nephis" is "nephi", like a plural)
-    assert stored["sunny"] == (1, None) and stored["nephi"] == (2, None)
-    assert stored["chapter"] == (1, None)  # titles count: the reader sees them
+    book(9, "Garcia, from a chapter since taken out")
+
+    for _ in range(2):  # counted afresh each time, not on top of what was there
+        assert ingestion_tasks.rebuild_word_index(1) == {"novel_id": 1, "chapters": 2}
+        stored = book.stored()
+        # (the record keys words by their reduced form: "Nephis" is "nephi", like a plural)
+        assert stored["sunny"] == (1, 1, 0) and stored["nephi"] == (2, 1, 0)
+        assert stored["chapter"][0] == 1  # titles count: the reader sees them
+        assert "garcia" not in stored

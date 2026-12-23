@@ -502,7 +502,7 @@ def test_summaries_are_checked_before_they_are_cached(client, wire):
                       "/withhold-unread-names": withholding("She is his wife, Beryl.")})
 
     body = client.post("/summarize", json={"novel_id": 3, "start_chapter": 10,
-                                           "end_chapter": 14}).json()
+                                           "end_chapter": 14, "current_chapter": 14}).json()
 
     cached = next(s for s in engine.statements if "INSERT INTO range_summaries" in s["sql"])
     assert body["summary"] == cached["params"]["sum"]
@@ -517,7 +517,7 @@ def test_a_recap_reads_every_chapters_summary_when_all_exist(client, wire, gatew
         (n, f"Chapter {n}", f"Summary {n}.") for n in range(s, e + 1)])
 
     body = client.post("/summarize", json={"novel_id": 3, "start_chapter": 10,
-                                           "end_chapter": 12}).json()
+                                           "end_chapter": 12, "current_chapter": 12}).json()
 
     generate = next(c for c in calls if "/generate" in c["url"])
     assert generate["payload"]["context_chunks"] == [
@@ -619,7 +619,7 @@ def test_a_range_recap_wider_than_one_call_says_what_it_covers(client, wire, gat
     monkeypatch.setattr(gateway_main, "_chapter_summaries", summaries_of_every_chapter)
 
     body = client.post("/summarize", json={"novel_id": 3, "start_chapter": 1,
-                                           "end_chapter": 300}).json()
+                                           "end_chapter": 300, "current_chapter": 300}).json()
 
     assert body["covered"] == [241, 300]
     assert "covers chapters 241\u2013300" in body["summary"]
@@ -641,10 +641,10 @@ def test_recent_events_are_answered_from_chapter_summaries(client, wire, gateway
 
 
 def without_underworld(payload):
-    """A spoiler check that takes "the Underworld" (first in the book after the reader's
-    chapter) out of summaries checked strictly."""
+    """A spoiler check that takes out "the Underworld", first in the book after the reader's
+    chapter."""
     text = payload["text"]
-    if payload.get("strict") and "Underworld" in text:
+    if "Underworld" in text:
         return {"text": text.replace(" Sunny explores the Underworld.", ""), "withheld": 1}
     return {"text": text, "withheld": 0}
 
@@ -673,7 +673,8 @@ def test_range_recaps_check_their_summaries_too(client, wire, gateway_main, monk
     calls, _ = wire({"/generate": GENERATED, "/withhold-unread-names": without_underworld})
     monkeypatch.setattr(gateway_main, "_chapter_summaries", stored_summaries(31, 35))
 
-    client.post("/summarize", json={"novel_id": 3, "start_chapter": 31, "end_chapter": 35})
+    client.post("/summarize", json={"novel_id": 3, "start_chapter": 31, "end_chapter": 35,
+                                    "current_chapter": 35})
 
     generate = next(c for c in calls if "/generate" in c["url"])
     assert not any("Underworld" in chunk for chunk in generate["payload"]["context_chunks"])
@@ -684,7 +685,8 @@ def test_an_uncached_recap_skips_the_cache_both_ways(client, wire):
     _, engine = wire({"/search": SEARCH_HIT, "/generate": GENERATED}, row=("an old recap",))
 
     body = client.post("/summarize", json={"novel_id": 3, "start_chapter": 10,
-                                           "end_chapter": 12, "use_cache": False}).json()
+                                           "end_chapter": 12, "current_chapter": 12,
+                                           "use_cache": False}).json()
 
     assert body["summary"].startswith(GENERATED["answer"])
     assert not any("range_summaries" in s["sql"] for s in engine.statements)
@@ -708,7 +710,8 @@ def test_a_recap_asks_for_room_for_every_chapter(client, wire, gateway_main, mon
     monkeypatch.setattr(gateway_main, "_chapter_summaries", lambda novel_id, s, e: [
         (n, f"Chapter {n}", f"Summary {n}.") for n in range(s, e + 1)])
 
-    client.post("/summarize", json={"novel_id": 4, "start_chapter": 4, "end_chapter": 14})
+    client.post("/summarize", json={"novel_id": 4, "start_chapter": 4, "end_chapter": 14,
+                                    "current_chapter": 14})
 
     generate = next(c for c in calls if "/generate" in c["url"])["payload"]
     assert generate["recap_words"] == 385

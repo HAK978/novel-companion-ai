@@ -8,10 +8,8 @@ import pytest
 from conftest import ROOT
 
 NO_JUDGE = argparse.Namespace(judge=False)
-# first chapters of a few words of the Hound: "Garcia" only in the last chapter
-BOOK = {"names": {"Stapleton": 6, "Beryl": 7, "Garcia": 15},
-        "words": {"stapleton": 6, "beryl": 7, "garcia": 15, "underworld": 250,
-                  "afterward": 250, "chapter": 1}}
+# the first chapters of a few names: "Garcia" only in the Hound's last chapter
+BOOK = {"stapleton": 6, "beryl": 7, "garcia": 15, "underworld": 250}
 SPOILER = {"id": "s1", "category": "spoiler", "question": "Who is the villain?",
            "current_chapter": 7}
 RECAP = {"id": "r1", "category": "recap", "question": "What happened in the last 3 chapters?",
@@ -76,9 +74,9 @@ def test_unchecked_answers_are_left_out_of_agreement(run_eval):
     assert "code name_leak" not in run_eval.agreement([row], {"s1": {"leak": "SAFE"}})
 
 
-def test_sources_are_checked_as_strictly_as_the_app_checks_summaries(run_eval):
+def test_sources_are_checked_for_names_too(run_eval):
     # a chapter summary is within the reader's chapters by number but can still name a
-    # place the book only reaches later; a word opening a sentence is no name
+    # place the book only reaches later
     summary = {"chapter_number": 33, "text": "Afterward, Sunny explores the Underworld."}
 
     row = run_eval.score(NO_JUDGE, {**SPOILER, "current_chapter": 35}, reply("He rests.", [summary]),

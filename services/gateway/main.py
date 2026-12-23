@@ -397,8 +397,7 @@ async def _withheld_summaries(client, novel_id: int, chapter: int, stored: list,
     250. Returns the summaries left, and how many words were withheld."""
     async def check(summary: str) -> dict:
         resp = await client.post(f"{RETRIEVAL_SERVICE_URL}/withhold-unread-names", json={
-            "novel_id": novel_id, "current_chapter": chapter, "text": summary,
-            "ignore": said, "strict": True})
+            "novel_id": novel_id, "current_chapter": chapter, "text": summary, "ignore": said})
         if resp.status_code != 200:
             raise HTTPException(status_code=502, detail="Spoiler check failed")
         return resp.json()
@@ -513,7 +512,8 @@ class SummarizeRequest(BaseModel):
     novel_id: int
     start_chapter: int
     end_chapter: int
-    current_chapter: int | None = None
+    # required: without it, the end of the range asked for was taken for the reader's position
+    current_chapter: int
     # False writes a fresh recap and leaves the cache alone: evaluations must grade what the
     # current code produces, not a recap cached by an earlier version
     use_cache: bool = True
@@ -560,7 +560,7 @@ def _recap_length(chapters: int) -> tuple[int, int]:
 
 @app.post("/summarize")
 async def summarize(request: SummarizeRequest):
-    reader_at = request.current_chapter or request.end_chapter
+    reader_at = request.current_chapter
     # The ceiling is the tighter of "what was asked for" and "what has been
     # read". Using reading position alone let a summary of chapters 100-120
     # pull in everything up to the reader's position.

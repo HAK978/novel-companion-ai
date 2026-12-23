@@ -398,40 +398,53 @@ def ingest_from_source(self, source_data: dict):
     }
 
 
-# Where each word of a book first appears, and first appears in lowercase (a word never
-# written in lowercase is a name): answers and summaries are checked against it for names the
-# reader has not reached. Chapters arrive in any order (re-ingestion, several workers), so the
-# earliest chapter wins.
+# Where each word of a book first appears, and how often the book uses it as a name and in
+# lowercase (words.is_name): answers and summaries are checked against it for names the reader
+# has not reached. Chapters arrive in any order (re-ingestion, several workers), so the
+# earliest chapter wins. A chapter ingested again is counted again, which changes nothing that
+# matters: only the ratio of the counts is used, and a rebuild counts afresh.
 _RECORD_WORDS = sa_text("""
-    INSERT INTO book_words (novel_id, word, first_chapter, first_lowercase_chapter)
-    SELECT :nid, word, :ch, CASE WHEN lowercase THEN :ch END
-    FROM unnest(CAST(:words AS TEXT[]), CAST(:lowercase AS BOOLEAN[])) AS w(word, lowercase)
+    INSERT INTO book_words (novel_id, word, first_chapter, name_uses, lowercase_uses)
+    SELECT :nid, w.* FROM unnest(CAST(:words AS TEXT[]), CAST(:chapters AS INTEGER[]),
+                                 CAST(:names AS INTEGER[]), CAST(:lowercase AS INTEGER[])) AS w
     ON CONFLICT (novel_id, word) DO UPDATE SET
         first_chapter = LEAST(book_words.first_chapter, EXCLUDED.first_chapter),
-        first_lowercase_chapter = LEAST(book_words.first_lowercase_chapter,
-                                        EXCLUDED.first_lowercase_chapter)
+        name_uses = book_words.name_uses + EXCLUDED.name_uses,
+        lowercase_uses = book_words.lowercase_uses + EXCLUDED.lowercase_uses
 """)
 
 
 def _record_words(conn, novel_id: int, chapter_number: int, text: str) -> None:
-    uses = word_uses(text)
-    conn.execute(_RECORD_WORDS, {"nid": novel_id, "ch": chapter_number, "words": list(uses),
-                                 "lowercase": list(uses.values())})
+    _write_words(conn, novel_id, {word: (chapter_number, *uses)
+                                  for word, uses in word_uses(text).items()})
+
+
+def _write_words(conn, novel_id: int, words: dict[str, tuple[int, int, int]]) -> None:
+    """Add words to a novel's record: first chapter, uses as a name, uses in lowercase."""
+    conn.execute(_RECORD_WORDS, {"nid": novel_id, "words": list(words),
+                                 "chapters": [first for first, _, _ in words.values()],
+                                 "names": [names for _, names, _ in words.values()],
+                                 "lowercase": [lowercase for _, _, lowercase in words.values()]})
 
 
 def rebuild_word_index(novel_id: int) -> dict:
-    """Record where each word first appears, from the chapters already indexed: for novels
-    ingested before the record existed. Ingestion keeps it up to date from then on."""
+    """Count a novel's words again from its indexed chapters: after the way words are read
+    changes, or for a novel ingested before the record existed. Counted in memory and written
+    once: readers are checked against the old record until then, and updating the same rows
+    chapter after chapter in one transaction took minutes for Shadow Slave."""
     with engine.connect() as conn:
         chapters = conn.execute(sa_text(
             "SELECT chapter_number FROM chapters "
-            "WHERE novel_id = :nid AND ingestion_status = 'complete'"
+            "WHERE novel_id = :nid AND ingestion_status = 'complete' ORDER BY chapter_number"
         ), {"nid": novel_id}).scalars().all()
+    words: dict[str, tuple[int, int, int]] = {}
     for number in chapters:
-        title, text = _chapter_text(novel_id, number)
-        with engine.connect() as conn:
-            _record_words(conn, novel_id, number, f"{title} {text}")
-            conn.commit()
+        for word, (names, lowercase) in word_uses(" ".join(_chapter_text(novel_id, number))).items():
+            first, names_so_far, lowercase_so_far = words.get(word, (number, 0, 0))
+            words[word] = (first, names_so_far + names, lowercase_so_far + lowercase)
+    with engine.begin() as conn:
+        conn.execute(sa_text("DELETE FROM book_words WHERE novel_id = :nid"), {"nid": novel_id})
+        _write_words(conn, novel_id, words)
     return {"novel_id": novel_id, "chapters": len(chapters)}
 
 

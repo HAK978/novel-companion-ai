@@ -18,22 +18,13 @@ def names():
     ("She came from Costa Rica. Beryl waited.", "Beryl waited."),
     # plurals and possessives are the same name; "The" is no name, so the sentence goes
     ("The Garcias were proud. Beryl waited.", "Beryl waited."),
+    # accents and two letters are no way through
+    ("It was Bj\u00f6rn. Beryl waited.", "Beryl waited."),
+    ("She met Xu Beryl\u2019s brother.", "She met Beryl\u2019s brother."),
     ("Nothing here is unread.", "Nothing here is unread."),
 ])
 def test_unread_names_are_withheld(names, text, kept):
-    unread = {"garcia", "costa", "rica"}
-    book_names = unread | {"beryl", names.stem("Holmes")}  # words the book only capitalizes
+    unread = {"garcia", "costa", "rica", "bj\u00f6rn", "xu"}
+    book_names = unread | {"beryl", names.stem("Holmes")}
 
     assert names.withhold(text, unread, book_names) == kept
-
-
-@pytest.mark.parametrize("text,found", [
-    ("Sunny is exploring the Underworld.", {"underworld"}),
-    # opening a sentence, a word is capitalized anyway: only the name mid-sentence counts
-    ("Afterward, Sunny rests. Notably, he wins.", {"sunny"}),
-    # nor are the headings a model writes the book's words
-    ("**Chapter 863 Summary:** Sunny waits.", set()),
-    ("He met Beryl Garcia's husband.", {"beryl", "garcia"}),
-])
-def test_capitalized_words_opening_no_sentence(names, text, found):
-    assert names.capitalized_mid_sentence(text) == found

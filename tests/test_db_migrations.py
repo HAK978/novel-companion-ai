@@ -7,7 +7,7 @@ that the migrations actually run, including on databases shaped by this project'
 from pathlib import Path
 
 import pytest
-from conftest import load_migrate
+from conftest import load_migrate, load_module
 from sqlalchemy import create_engine, text
 
 pytestmark = pytest.mark.db
@@ -32,7 +32,7 @@ def scratch(postgres):
 
 def run_sql(engine, sql: str) -> None:
     with engine.begin() as conn:
-        conn.exec_driver_sql(sql)
+        conn.exec_driver_sql(sql.replace("%", "%%"))  # the driver reads a bare % as a parameter
 
 
 def test_fresh_database_records_every_migration(pg_url):
@@ -169,3 +169,27 @@ def test_006_keeps_cached_range_summaries_and_frees_the_name(scratch):
     assert recap == "a cached recap"
     assert leftover == []
     assert per_chapter == 0
+
+
+def test_009_keeps_every_word_a_name_or_not_until_the_index_is_rebuilt(scratch):
+    # the spoiler check reads these rows: with nothing carried over it would let every name
+    # through between the migration and the rebuild
+    url, engine = scratch
+    for migration in MIGRATIONS[:8]:
+        run_sql(engine, migration.read_text())
+    run_sql(engine, """
+        INSERT INTO novels (id, title) VALUES (1, 'Kept');
+        INSERT INTO book_words (novel_id, word, first_chapter, first_lowercase_chapter)
+            VALUES (1, 'garcia', 15, NULL), (1, 'hound', 3, 9);
+    """)
+    migrate = load_migrate()
+    migrate.migrate(url, baseline=MIGRATIONS[7].name, out=lambda _: None)
+
+    migrate.migrate(url, out=lambda _: None)
+
+    is_name = load_module("retrieval", "words.py", alias="migration_words").is_name
+    with engine.connect() as conn:
+        rows = conn.execute(text("SELECT word, first_chapter, name_uses, lowercase_uses "
+                                 "FROM book_words ORDER BY word")).all()
+    assert [(word, first, is_name(*uses)) for word, first, *uses in rows] == [
+        ("garcia", 15, True), ("hound", 3, False)]
