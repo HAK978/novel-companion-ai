@@ -152,9 +152,21 @@ def test_every_chapter_gets_a_summary(novel):
     assert status["highest_chapter"] == CHAPTERS
 
 
-def test_deleting_a_novel_removes_it():
-    novel_id = httpx.post(f"{GATEWAY}/novels", json={"title": "Doomed"}, timeout=30).json()["id"]
+def test_deleting_a_novel_removes_it_and_nothing_else(novel):
+    def library():
+        """What the tests' own novel has: its summaries, its reader's place, its text."""
+        found = httpx.post(f"{GATEWAY}/query", timeout=120, json={
+            "query": "How many ships did Orin count?", "novel_id": novel, "current_chapter": 4}).json()
+        return (httpx.get(f"{GATEWAY}/novels/{novel}/summaries", timeout=10).json()["summarized"],
+                httpx.get(f"{GATEWAY}/progress/{novel}/default", timeout=10).json()["current_chapter"],
+                [s["chapter_number"] for s in found["sources"]])
 
-    httpx.delete(f"{GATEWAY}/novels/{novel_id}", timeout=30)
+    httpx.post(f"{GATEWAY}/progress", json={"novel_id": novel, "current_chapter": 7}, timeout=10)
+    before = library()
+    doomed = httpx.post(f"{GATEWAY}/novels", json={"title": "Doomed"}, timeout=30).json()["id"]
 
-    assert novel_id not in {n["id"] for n in httpx.get(f"{GATEWAY}/novels", timeout=10).json()}
+    httpx.delete(f"{GATEWAY}/novels/{doomed}", timeout=30)
+
+    assert doomed not in {n["id"] for n in httpx.get(f"{GATEWAY}/novels", timeout=10).json()}
+    # a delete that forgot which novel it was for emptied the whole library, and passed
+    assert library() == before

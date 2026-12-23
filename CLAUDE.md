@@ -140,6 +140,16 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   progress form is keyed by novel and saved chapter and cannot save before the novel's
   progress has loaded. One shared input carried a novel's chapter to the next, and Save wrote
   it there. Fetches check `resp.ok`: errors used to show as answers or successful saves.
+- **The two promises are tested through the whole app** (`tests/test_promises.py`, db tier):
+  nothing past the reader's chapter reaches them or the model, and nothing crosses from one novel
+  to another. The services run in one process on real PostgreSQL and Chroma, with two novels whose
+  every text carries a mark of its novel and chapter. Add a case for any new endpoint that reads the
+  book; a new table with a `novel_id` fails the delete test until the library has rows in it. The
+  unit tests fake the database, so their SQL never runs: moving the spoiler limit by one chapter
+  went unnoticed in 15 of 25 places, and a delete that emptied every novel passed them and the
+  end-to-end tests. Known leaks are `xfail(strict)` at the end of the file: names the book writes in
+  lowercase even once, names under three letters or with accents, and `/summarize` without a
+  `current_chapter`.
 - **No blocking calls in `async def` handlers** (`tests/test_event_loop.py` enforces this):
   use plain `def` handlers or `run_in_threadpool`.
 - **Chapter numbers are reading order** and the spoiler filter trusts them. The JSON adapter

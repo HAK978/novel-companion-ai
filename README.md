@@ -226,6 +226,10 @@ The suite runs in tiers:
   `REQUIRE_DB=1`, so there an unreachable database fails the run instead of skipping it.
   The test database name must end in `_test`; anything else is refused.
 
+- **Promise tests** (part of `-m db`) run all the services together in one process with two novels
+  in the library, and check that nothing past the reader's chapter reaches them or the model, and
+  that nothing crosses from one novel to another.
+
 - **End-to-end tests** (`-m integration`) drive the whole stack in Compose through the
   gateway. A stub model server stands in for vLLM and answers with the chapters it was
   shown, so the spoiler rule is checked across every service. CI runs them on each push.
