@@ -2,7 +2,7 @@ from config import DATABASE_URL
 from fastapi import FastAPI
 from names import withhold
 from pydantic import BaseModel, Field
-from search import delete_collection, search_chunks
+from search import delete_collection, search_passages
 from sqlalchemy import create_engine
 from sqlalchemy import text as sa_text
 from words import CAPITALIZED, WORD, is_name, stem
@@ -16,11 +16,11 @@ engine = create_engine(DATABASE_URL)
 
 
 class SearchRequest(BaseModel):
+    novel_id: int
     query: str
     current_chapter: int
-    collection_name: str
-    n_results: int = Field(5, ge=1, le=20)
-    min_chapter: int | None = None
+    n_results: int = Field(20, ge=1, le=50)
+    min_chapter: int = 1
 
 
 class ChunkResult(BaseModel):
@@ -42,13 +42,8 @@ class DeleteCollectionRequest(BaseModel):
 
 @app.post("/search", response_model=SearchResponse)
 def search(request: SearchRequest):
-    results = search_chunks(
-        query=request.query,
-        current_chapter=request.current_chapter,
-        n_results=request.n_results,
-        collection_name=request.collection_name,
-        min_chapter=request.min_chapter,
-    )
+    results = search_passages(engine, request.novel_id, request.query, request.min_chapter,
+                              request.current_chapter, request.n_results)
     return SearchResponse(query=request.query, results=results, count=len(results))
 
 
@@ -123,12 +118,7 @@ def character_recall(name: str, novel_id: int, current_chapter: int):
             {"cid": char_id, "ch": current_chapter},
         ).fetchall()
 
-    passages = search_chunks(
-        query=name,
-        current_chapter=current_chapter,
-        n_results=3,
-        collection_name=f"novel_{novel_id}",
-    )
+    passages = search_passages(engine, novel_id, name, 1, current_chapter, n_results=3)
 
     return {
         "name": row[1],

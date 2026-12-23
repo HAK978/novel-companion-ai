@@ -21,9 +21,11 @@ character questions are answered through search.
   (`_chapter_summaries`, `RECAP_FROM_SUMMARIES_MAX`); otherwise they search within the range,
   and say that too. /query reads two things from a question,
   separately: the chapters it is about (`_question_scope`: "chapter 12", "chapters 3 to 5",
-  "the last couple of chapters" = 2, "few" = 3, "recently" = the last 10, "so far" = all read)
-  and whether it asks for a recap (`_is_recap`: "catch me up", "what happened in the last 3
-  chapters?", not "what happened to Sunny's sword?"). Recaps read the summaries of their
+  "up to / before / since / around chapter 20", "the last couple of chapters" = 2, "few" = 3,
+  "recently" = the last 10, "so far" = all read) and whether it asks for a recap (`_is_recap`:
+  "catch me up", "what happened in the last 3 chapters?", not "what happened to Sunny's sword?"
+  or "summarize what we know about Nephis"). "As of chapter 3" and "up to chapter 3" make a
+  snapshot: the model and the name check are told chapter 3 too, not the reader's chapter. Recaps read the summaries of their
   chapters (search has no sense of time: at chapter 1291 it offered chapters 527 and 398 as
   "the last few"); specific questions search the book's own passages within the scope
   (`min_chapter` and a ceiling), since summaries get who-did-what wrong. A recap wider than 60
@@ -45,17 +47,18 @@ character questions are answered through search.
   (all-MiniLM-L6-v2, Chroma's ONNX build; bulk ingests embed 32 chapters per call in
   `_ingest_chapters()`) → store the windows in ChromaDB (`chunk_index`, `window_index`) →
   the chapter's words in `book_words` (where each word first appears, and how often it is used
-  as a name and in lowercase; `words.py`) → chapter record in
+  as a name and in lowercase; `words.py`) and its chunks in `passages` → chapter record in
   PostgreSQL → optional entity extraction via generation service. Source adapters in
   `adapters/` (local_json handles nested dirs via rglob, epub). Chapter summaries: the
   `summary-worker` (Celery queue `summaries`) writes one per chapter through generation's
   `/chapter-summary`, up to the furthest reader + `SUMMARY_LOOKAHEAD` (100), newest first back
   from the reader, then ahead. Scheduled as soon as an ingest has indexed the reader's chapter,
   again when it ends, and on every progress update (`POST /summaries`, `GET /summaries/{novel_id}`).
-- **Retrieval** (8002) — `services/retrieval/`. ChromaDB similarity search over windows that
-  returns the whole chunks they belong to, each once, ranked by its best window
-  (`search.py`); spoiler filter `chapter_number <= current_chapter`, optional `min_chapter`
-  floor, adaptive n_results, character lookup from PostgreSQL. `/withhold-unread-names`:
+- **Retrieval** (8002) — `services/retrieval/`. Two searches merged by rank (`search.py`,
+  reciprocal rank fusion): by meaning, ChromaDB over windows, each standing for the whole chunk
+  it belongs to; and by words, PostgreSQL full-text search over the same chunks (`passages`).
+  Both only within `min_chapter` to `current_chapter`. The gateway asks for 20 passages
+  (`PASSAGES`), as many as fit the model's context. Character lookup from PostgreSQL. `/withhold-unread-names`:
   takes out of a text the names the book first uses after the reader's chapter (from
   `book_words`), ignoring the reader's own words and the book's title. A name is a word the book
   uses as one at least 3 times as often as in lowercase (`words.is_name`). `names.py`: from a
@@ -85,7 +88,8 @@ character questions are answered through search.
 PostgreSQL `novel_companion`. Migrations in `migrations/`. Tables: novels, chapters,
 characters (unique on (novel_id, name)), character_aliases, character_relationships, character_mentions,
 chapter_summaries (one per chapter), range_summaries (cache of /summarize answers),
-book_words (where each word first appears), reading_progress,
+book_words (where each word first appears), passages (each chapter's text in chunks, with its
+search words), reading_progress,
 search_history. All scoped by novel_id.
 Each novel gets its own ChromaDB collection (`novel_{id}`).
 
@@ -102,6 +106,8 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   -d '{"novel_id": N}'` (add `"up_to": M` to go further). ~0.7 s per chapter with 16 model calls
   in flight (`SUMMARY_PARALLEL`; 8 was ~2.4 s). After changing the name check:
   `docker compose exec ingestion python -c "from tasks import recheck_summary_flags as r; print(r(N))"`.
+  A novel ingested before migration 010 needs `rebuild_passages(N)` (45 s for Shadow Slave), or
+  it is only searched by meaning.
   After changing how words are read (`words.py`), or for a novel ingested before migration 009,
   run `rebuild_word_index(N)` the same way (from its indexed chapters; about 35 s for Shadow
   Slave), then a recheck.
@@ -255,11 +261,15 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   `run_eval.py --rejudge <results> --labels eval/labels/hound.json`.
 - **Judge search on reworded and real questions** (`eval/run_search.py`: no model, 30 s; it asks the
   gateway's `/passages`, which finds evidence as `/query` does). Questions drafted from a passage
-  repeat its words, and asking at the chapter that holds the answer is the easiest place. On
-  2026-12-22 the shipped search found the evidence for 56 of 100 generated Shadow Slave questions
-  asked there, 42 from chapter 1291, 33 when reworded, and all that was needed for 1 of 13
-  questions the reader really asked (24% of their parts). `--compare` counts gains and losses
-  against an earlier run. Sets: `hound.search.jsonl` (30 questions and the same reworded),
+  repeat its words, and asking at the chapter that holds the answer is the easiest place.
+  Measured on 2026-12-22, vectors with 5 passages against vectors and words with 20: Shadow Slave
+  from chapter 1291, 42 → 76 of 100 generated questions, 33 → 53 reworded, and for the 13
+  questions the reader really asked 24% → 60% of the parts needed (all of them for 1 → 4); the
+  Hound reworded 12 → 26 of 30. What did not help: a small reranker (ms-marco-MiniLM-L6-v2, over
+  the best 30 of each search) was level with plain merging or behind it at every depth, though on
+  a first 40 questions it had looked good; keywords alone lose on reworded questions (18% against
+  33% in the top 5); weighting rare words more in PostgreSQL did worse than plain `ts_rank`, which
+  is level with BM25 once merged. `--compare` counts gains and losses against an earlier run. Sets: `hound.search.jsonl` (30 questions and the same reworded),
   `shadow-slave.search.jsonl` (local, it quotes the book: 100, the same reworded, and 13 from the
   July search history with 40 parts; rewording and quotes by Claude). CI runs the Hound's in the
   composed stack against `FOUND_AT_LEAST` in `tests/test_integration.py`: raise it when search
@@ -320,9 +330,9 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
 
 ## Roadmap
 
-Next, in order: hybrid keyword + vector search (names embed poorly, and BM25 beat vector
-search on a name-heavy question); a question planner that splits multi-part questions and
-searches each part; an unknown-person check from `book_words` (asked about someone who never
+Next, in order: the vectors into PostgreSQL beside the passages, and ChromaDB retired; a
+question planner that splits multi-part questions and searches each part (the questions really
+asked have three parts on average); an unknown-person check from `book_words` (asked about someone who never
 appears, the app does not say so 14 of 30 times); recaps over 60 chapters from summaries of
 summaries, with a test that they fit their token cap; the character graph through
 schema-constrained extraction; streaming responses and tracing. The detailed plan is

@@ -33,6 +33,12 @@ app.add_middleware(
 
 engine = create_engine(DATABASE_URL)
 HEALTH_TIMEOUT = 3  # seconds per downstream check; container probes allow 4
+# Passages found for a question, about 400 words each. With 5, search found 33% of the evidence
+# for reworded questions and 29% for ones really asked while reading; with 20, by meaning and
+# words, 53% and 59% (eval/run_search.py). As many as fit in PASSAGE_CHARACTERS reach the model:
+# about 11,000 tokens of its 16,384, which leaves room for the rules and the answer.
+PASSAGES = 20
+PASSAGE_CHARACTERS = 46_000
 
 # Database calls are synchronous. Handlers that only touch the database are plain `def`
 # (FastAPI runs those in a threadpool); handlers that also await other services push their
@@ -52,7 +58,7 @@ class QueryRequest(BaseModel):
     query: str
     current_chapter: int
     novel_id: int
-    n_results: int = 5
+    n_results: int = PASSAGES
     conversation_context: str = ""
 
 
@@ -343,48 +349,86 @@ _COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seve
            "eight": 8, "nine": 9, "ten": 10, "couple of": 2, "couple": 2, "few": 3,
            "several": 5}
 _COUNT_WORDS = "|".join(w.replace(" ", r"\s+") for w in sorted(_COUNTS, key=len, reverse=True))
-_EXPLICIT = re.compile(r"\bchapters?\s+(\d+)(?:\s*(?:-|\u2013|to|through|and)\s*(\d+))?", re.I)
+# A chapter or a range of them, and the word before it that says how it limits the question
+_CHAPTER = r"\bch(?:apters?|s?\.)\s*"
+_EXPLICIT = re.compile(
+    rf"(?:\b(as of|up to|until|till|through|by|before|prior to|since|after|around|near)\s+"
+    rf"(?:and including\s+)?(?:the\s+)?(?:(?:end|start|beginning)\s+of\s+)?)?"
+    rf"{_CHAPTER}(\d+)(?:\s*(?:-|\u2013|to|through|and)\s*(?:{_CHAPTER})?(\d+)|\s+(on|onwards?)\b)?",
+    re.I)
+NEARBY = 10  # chapters either side of "around chapter 40"
 _LAST = re.compile(rf"\b(?:last|past|previous)\s+(?:(\d+|{_COUNT_WORDS})\s+)?chapters?\b", re.I)
 _RECENTLY = re.compile(r"\b(?:recently|lately)\b", re.I)
 _SO_FAR = re.compile(r"\b(?:so far|until now|up to now|up until now)\b", re.I)
 _RECAP_REQUEST = re.compile(
     r"\b(?:recap|catch me up|summari[sz]e|summary|what did i miss|bring me up to speed)\b", re.I)
 _WHAT_HAPPENED = re.compile(
-    r"^\W*(?:so\W+)?what(?:['\u2019]s|\s+has|\s+have|\s+had)?\s+(?:just\s+)?happen(?:ed|s)\b(.*)$",
-    re.I | re.S)
-# words that only place a question in time: what remains after them is its subject
-_PLACING = re.compile(rf"\b(?:in|over|during|the|so|far|until|up|now|recently|lately|chapters?|"
-                      rf"last|past|previous|and|through|to|\d+|{_COUNT_WORDS})\b|[^\w\s]", re.I)
+    r"^\W*(?:so\W+)?what(?:['\u2019]s|\s+has|\s+have|\s+had)?\s+(?:just\s+)?happen(?:ed|s)\b", re.I)
+# Words that ask for a recap, or only place it in time: what remains without them is a subject
+_NO_SUBJECT = re.compile(
+    rf"\b(?:please|can|could|you|give|me|us|i|we|a|an|of|on|for|the|quick|short|brief|full|just|so|"
+    rf"everything|all|major|main|key|important|events?|story|plot|book|novel|what|has|have|had|is|"
+    rf"happen(?:ed|s|ing)?|read|recap|catch|up|summari[sz]e|summary|did|miss|bring|to|speed|"
+    rf"in|over|during|from|since|before|after|around|near|by|as|until|till|now|far|recently|lately|"
+    rf"ch(?:apters?|s)?|last|past|previous|and|through|\d+|{_COUNT_WORDS})\b|['\u2019]s\b|[^\w\s]", re.I)
 
 
-def _question_scope(question: str, chapter: int) -> tuple[int, int] | None:
-    """The chapters a question is about, when it says: "chapter 12", "chapters 3 to 5", "the
-    last 3 chapters", "recently" (the last 10), "so far" (every chapter read). The end never
-    passes the reader's chapter; a start past it comes back as asked, for the caller to refuse."""
-    if match := _EXPLICIT.search(question):
-        first, last = int(match.group(1)), int(match.group(2) or match.group(1))
-        return min(first, last), min(max(first, last), chapter)
+class Scope(NamedTuple):
+    """The chapters a question is about. `snapshot`: it asks how things stood by the last of
+    them ("as of chapter 3"), so nothing later may be used, even if the reader has read it."""
+    first: int
+    last: int
+    snapshot: bool = False
+
+
+def _question_scope(question: str, chapter: int) -> Scope | None:
+    """The chapters a question is about, when it says: "chapter 12", "chapters 3 to 5", "up to
+    chapter 20", "since chapter 20", "the last 3 chapters", "recently" (the last 10), "so far"
+    (every chapter read). The end never passes the reader's chapter; a start past it comes back
+    as asked, for the caller to refuse."""
+    firsts, lasts, snapshot = [], [], False
+    for match in _EXPLICIT.finditer(question):
+        how, start, end, onwards = match.groups()
+        how, start = (how or "").lower(), int(start)
+        if end:
+            firsts.append(min(start, int(end)))
+            lasts.append(max(start, int(end)))
+        elif how in ("since", "after") or onwards:
+            firsts.append(start + 1 if how == "after" else start)
+        elif how in ("around", "near"):
+            firsts.append(max(1, start - NEARBY))
+            lasts.append(start + NEARBY)
+        elif how:  # "as of", "up to", "by", "before" ...: everything until then
+            lasts.append(max(1, start - 1) if how in ("before", "prior to") else start)
+            snapshot = True
+        else:
+            firsts.append(start)
+            lasts.append(start)
+    if firsts or lasts:
+        # several mentions: from the first of them to the last
+        first = min(firsts, default=1)
+        # "since chapter 1300" has no end but the reader's; a start past it is refused as asked
+        return Scope(first, min(max(lasts, default=chapter), chapter), snapshot)
     if match := _LAST.search(question):
         word = " ".join((match.group(1) or "one").lower().split())
         count = max(1, int(word) if word.isdigit() else _COUNTS[word])
-        return max(1, chapter - count + 1), chapter
+        return Scope(max(1, chapter - count + 1), chapter)
     if _RECENTLY.search(question):
-        return max(1, chapter - RECENT_CHAPTERS + 1), chapter
+        return Scope(max(1, chapter - RECENT_CHAPTERS + 1), chapter)
     if _SO_FAR.search(question):
-        return 1, chapter
+        return Scope(1, chapter)
     return None
 
 
 def _is_recap(question: str) -> bool:
     """Whether a question asks for a recap of events rather than something specific: "Catch me
-    up", "What has happened so far?", but not "What happened to Sunny's sword?"."""
-    if _RECAP_REQUEST.search(question):
-        return True
-    match = _WHAT_HAPPENED.match(question)
-    return bool(match) and not _PLACING.sub(" ", match.group(1)).strip()
+    up", "What has happened so far?", but not "What happened to Sunny's sword?" or "Summarize
+    what we know about Nephis", which used to be answered from the last 10 chapters."""
+    asks = _RECAP_REQUEST.search(question) or _WHAT_HAPPENED.match(question)
+    return bool(asks) and not _NO_SUBJECT.sub(" ", question).strip()
 
 
-def _recap_note(scope: tuple[int, int], covered: tuple[int, int] | None) -> str:
+def _recap_note(scope: Scope | tuple[int, int], covered: tuple[int, int] | None) -> str:
     """What a recap answer must say about its coverage, or "" when it covers what was asked:
     the reader should not take a partial recap for a whole one."""
     if covered is None:
@@ -425,7 +469,8 @@ def _check(resp, service: str) -> None:
 class Evidence(NamedTuple):
     """What a question is to be answered from."""
     passages: list[dict]
-    scope: tuple[int, int] | None  # the chapters the question limits itself to
+    scope: Scope | None  # the chapters the question limits itself to
+    limit: int  # the last chapter the answer may draw on: the reader's, or a snapshot's
     recap: bool = False
     covered: tuple[int, int] | None = None  # the chapters whose summaries a recap read
     withheld: bool = False  # something unread was taken out of those summaries
@@ -440,34 +485,46 @@ async def _find_evidence(client, request: QueryRequest, said: str) -> Evidence:
     """The chapter summaries or searched passages for a question, none past the reader."""
     chapter = request.current_chapter
     scope = _question_scope(request.query, chapter)
-    if scope and scope[0] > chapter:
+    limit = scope.last if scope and scope.snapshot else chapter
+    if scope and scope.first > chapter:
         # the same reply for every chapter past the reader's, before any search
-        return Evidence([], scope, refusal=f"You haven't reached chapter {scope[0]} yet.")
+        return Evidence([], scope, limit, refusal=f"You haven't reached chapter {scope.first} yet.")
     recap = _is_recap(request.query)
     if recap:
-        scope = scope or (max(1, chapter - RECENT_CHAPTERS + 1), chapter)
+        scope = scope or Scope(max(1, chapter - RECENT_CHAPTERS + 1), chapter)
         # search has no sense of time (asked at chapter 1291 it offered chapters 527 and 398 as
         # "the last few"), so a recap reads the summaries of its chapters in order, the last
         # RECAP_FROM_SUMMARIES_MAX of them when it asks for more, and says so
-        covered = (max(scope[0], scope[1] - RECAP_FROM_SUMMARIES_MAX + 1), scope[1])
+        covered = (max(scope.first, scope.last - RECAP_FROM_SUMMARIES_MAX + 1), scope.last)
         stored = await run_in_threadpool(_chapter_summaries, request.novel_id, *covered)
         if stored:
-            stored, withheld = await _withheld_summaries(client, request.novel_id, chapter, stored,
+            stored, withheld = await _withheld_summaries(client, request.novel_id, limit, stored,
                                                          said=said)
             return Evidence([{"text": summary, "chapter_number": n, "chapter_title": title,
                               "relevance_score": 1.0} for n, title, summary in stored],
-                            scope, recap, covered, bool(withheld))
+                            scope, limit, recap, covered, bool(withheld))
     # within the question's chapters when it names some: a recap whose summaries were missing
     # used to search the whole book, and present older events as recent
     resp = await client.post(f"{RETRIEVAL_SERVICE_URL}/search", json={
+        "novel_id": request.novel_id,
         "query": request.query,
-        "current_chapter": scope[1] if scope else chapter,
+        "current_chapter": scope.last if scope else chapter,
         "n_results": request.n_results,
-        "collection_name": f"novel_{request.novel_id}",
-        **({"min_chapter": scope[0]} if scope else {}),
+        **({"min_chapter": scope.first} if scope else {}),
     })
     _check(resp, "Retrieval")
-    return Evidence(resp.json().get("results", []), scope, recap)
+    return Evidence(_that_fit(resp.json().get("results", [])), scope, limit, recap)
+
+
+def _that_fit(passages: list[dict]) -> list[dict]:
+    """The best passages that fit in the model's context together; they come best first."""
+    kept, characters = [], 0
+    for passage in passages:
+        characters += len(passage["text"])
+        if kept and characters > PASSAGE_CHARACTERS:
+            break
+        kept.append(passage)
+    return kept
 
 
 @app.post("/passages", response_model=PassagesResponse)
@@ -477,16 +534,19 @@ async def passages(request: QueryRequest):
     async with httpx.AsyncClient(timeout=60) as client:
         found = await _find_evidence(client, request, said=request.query)
     return PassagesResponse(passages=found.passages, source=found.source,
-                            scope=list(found.scope) if found.scope else None)
+                            scope=_first_and_last(found.scope))
+
+
+def _first_and_last(scope: Scope | None) -> list[int] | None:
+    return [scope.first, scope.last] if scope else None
 
 
 @app.post("/query", response_model=QueryResponse)
 async def query(request: QueryRequest):
-    chapter = request.current_chapter
     said = f"{request.query} {request.conversation_context}"
     async with httpx.AsyncClient(timeout=120) as client:
         found = await _find_evidence(client, request, said)
-        scope = list(found.scope) if found.scope else None
+        scope = _first_and_last(found.scope)
         if not found.passages:
             return QueryResponse(answer=found.refusal or None, sources=[], scope=scope)
 
@@ -500,14 +560,16 @@ async def query(request: QueryRequest):
         # under an answer's 800-token cap (Codex's review, 2026-10-27)
         recap_length = {}
         if found.recap:
-            first, last = found.covered or found.scope
+            first, last = found.covered or found.scope[:2]
             words, max_tokens = _recap_length(last - first + 1)
             recap_length = {"recap_words": words, "max_tokens": max_tokens}
         gen_data, check = await _generate_checked(client, {
             "query": request.query,
             "context_chunks": context_chunks,
             "conversation_context": request.conversation_context,
-            "current_chapter": chapter,
+            # and the name check reads it from here: "as of chapter 3" used to search up to
+            # chapter 3, then tell the model and the check the reader's own chapter
+            "current_chapter": found.limit,
             **recap_length,
         }, request.novel_id, said=said)
 
@@ -631,7 +693,6 @@ async def summarize(request: SummarizeRequest):
     # last RECAP_FROM_SUMMARIES_MAX of them when the range is wider, and the recap says so
     covered = (max(request.start_chapter, end_ch - RECAP_FROM_SUMMARIES_MAX + 1), end_ch)
     stored = await run_in_threadpool(_chapter_summaries, request.novel_id, *covered)
-    collection_name = f"novel_{request.novel_id}"
     async with httpx.AsyncClient(timeout=120) as client:
         if stored:
             stored, _ = await _withheld_summaries(client, request.novel_id, end_ch, stored,
@@ -645,17 +706,17 @@ async def summarize(request: SummarizeRequest):
             retrieval_resp = await client.post(
                 f"{RETRIEVAL_SERVICE_URL}/search",
                 json={
+                    "novel_id": request.novel_id,
                     "query": f"summary of events in chapters {request.start_chapter} to {end_ch}",
                     "current_chapter": end_ch,
-                    "n_results": 10,
-                    "collection_name": collection_name,
+                    "n_results": PASSAGES,
                     # floor the search to the requested range; without it,
                     # similar chunks from much earlier arcs pollute the summary
                     "min_chapter": request.start_chapter,
                 },
             )
             _check(retrieval_resp, "Retrieval")
-            results = retrieval_resp.json().get("results", [])
+            results = _that_fit(retrieval_resp.json().get("results", []))
             if not results:
                 return {"error": "No content found for this chapter range"}
             context = [f"[Chapter {r['chapter_number']}: {r.get('chapter_title', '')}]\n{r['text']}"

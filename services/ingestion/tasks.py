@@ -93,6 +93,19 @@ def _replace_chapter_chunks(collection_name, chapter_num, ids, documents, metada
         write(_get_collection(collection_name))
 
 
+def _replace_passages(conn, novel_id: int, chapter_number: int, chunks: list[str]) -> None:
+    """Make the stored passages of one chapter exactly these: what keyword search reads, and
+    the same chunks, by index, as the windows in the vector store belong to."""
+    conn.execute(sa_text("DELETE FROM passages WHERE novel_id = :nid AND chapter_number = :ch"),
+                 {"nid": novel_id, "ch": chapter_number})
+    if chunks:
+        conn.execute(sa_text("""
+            INSERT INTO passages (novel_id, chapter_number, chunk_index, body)
+            SELECT :nid, :ch, place - 1, body
+            FROM unnest(CAST(:chunks AS TEXT[])) WITH ORDINALITY AS c(body, place)
+        """), {"nid": novel_id, "ch": chapter_number, "chunks": chunks})
+
+
 def _chapter_chunks(content: str) -> tuple[str, list[str]]:
     text = clean_html(content)
     return text, chunk_text(text, CHUNK_SIZE)
@@ -171,6 +184,8 @@ def _process_chapter(chapter_data: dict, extract_entities: bool = False,
     if not chunks:
         # a re-ingested chapter that now cleans to nothing must not keep its old chunks
         _replace_chapter_chunks(collection_name, chapter_num, [], [], [])
+        with engine.begin() as conn:
+            _replace_passages(conn, novel_id, chapter_num, [])
         return {"status": "skipped", "chapter": chapter_num, "reason": "no content"}
 
     # 3. Store in ChromaDB, each chunk as the windows the embedding model reads whole
@@ -210,6 +225,7 @@ def _process_chapter(chapter_data: dict, extract_entities: bool = False,
             },
         )
 
+        _replace_passages(conn, novel_id, chapter_num, chunks)
         _record_words(conn, novel_id, chapter_num, f"{title} {text}")
 
         # Update novel chapter count
@@ -448,6 +464,25 @@ def rebuild_word_index(novel_id: int) -> dict:
     return {"novel_id": novel_id, "chapters": len(chapters)}
 
 
+def rebuild_passages(novel_id: int) -> dict:
+    """Fill in a novel's passages from its indexed windows, for one ingested before the table
+    existed. Ingestion writes them from then on."""
+    with engine.connect() as conn:
+        chapters = conn.execute(sa_text(
+            "SELECT chapter_number FROM chapters "
+            "WHERE novel_id = :nid AND ingestion_status = 'complete' ORDER BY chapter_number"
+        ), {"nid": novel_id}).scalars().all()
+    stored = 0
+    for number in chapters:
+        chunks: dict[int, list[str]] = {}
+        for chunk, _, document in _chapter_windows(novel_id, number)[1]:
+            chunks.setdefault(chunk, []).append(document)
+        with engine.begin() as conn:
+            _replace_passages(conn, novel_id, number, [" ".join(chunks[i]) for i in sorted(chunks)])
+        stored += len(chunks)
+    return {"novel_id": novel_id, "chapters": len(chapters), "passages": stored}
+
+
 def _ingest_chapters(novel_id: int, chapters: list[dict], extract_entities: bool = False,
                      reader_chapter: int = 0, report=None) -> list[dict]:
     """Index chapters in reading order, EMBED_GROUP chapters' windows per embedding call. Each
@@ -568,16 +603,20 @@ def summary_status(novel_id: int) -> dict:
             "highest_chapter": highest, "queued": _redis.scard(_pending_key(novel_id))}
 
 
-def _chapter_text(novel_id: int, chapter_number: int) -> tuple[str, str]:
-    """A chapter's title and text, put back together from its indexed windows (they do not
-    overlap). Chunks stored before windows count as one window each."""
+def _chapter_windows(novel_id: int, chapter_number: int) -> tuple[str, list[tuple[int, int, str]]]:
+    """A chapter's title and its indexed windows in order: (chunk index, window index, text).
+    Chunks stored before windows count as one window each."""
     got = _get_collection(f"novel_{novel_id}").get(
         where={"chapter_number": chapter_number}, include=["documents", "metadatas"])
-    pieces = sorted(zip(got["metadatas"], got["documents"], strict=True),
-                    key=lambda piece: (piece[0].get("chunk_index", 0),
-                                       piece[0].get("window_index", 0)))
-    title = pieces[0][0].get("chapter_title", "") if pieces else ""
-    return title, " ".join(document for _, document in pieces)
+    title = got["metadatas"][0].get("chapter_title", "") if got["metadatas"] else ""
+    return title, sorted((m.get("chunk_index", 0), m.get("window_index", 0), document)
+                         for m, document in zip(got["metadatas"], got["documents"], strict=True))
+
+
+def _chapter_text(novel_id: int, chapter_number: int) -> tuple[str, str]:
+    """A chapter's title and text, put back together from its windows (they do not overlap)."""
+    title, windows = _chapter_windows(novel_id, chapter_number)
+    return title, " ".join(document for _, _, document in windows)
 
 
 # no letters since the last sentence end (or the start): quotes, "**" and list numbers allowed

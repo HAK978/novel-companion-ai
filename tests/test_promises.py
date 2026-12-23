@@ -261,6 +261,16 @@ def test_an_answer_names_everyone_met_so_far_and_no_one_else(app, novel):
 
 
 @pytest.mark.parametrize("novel", MET)
+@pytest.mark.parametrize("question", ["As of chapter 3, who waited at the gate?",
+                                      "Recap everything up to chapter 3."])
+def test_how_things_stood_earlier_is_answered_from_then(app, novel, question):
+    # the reader knows who came later, but asked to be told as if they did not
+    response = query(app, question, novel)
+
+    check_keeps_to(app, response, novel, 3)
+
+
+@pytest.mark.parametrize("novel", MET)
 def test_the_next_chapter_is_refused_before_anything_is_read(app, novel):
     body = query(app, f"What happens in chapter {READER + 1}?", novel).json()
 

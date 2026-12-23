@@ -107,13 +107,13 @@ def test_query_forwards_reading_progress_to_retrieval(client, wire):
     assert search["payload"]["current_chapter"] == 500
 
 
-def test_query_scopes_search_to_the_novels_collection(client, wire):
+def test_query_searches_only_its_novel(client, wire):
     calls, _ = wire({"/search": SEARCH_HIT, "/generate": GENERATED})
 
     client.post("/query", json={"query": "who?", "novel_id": 3, "current_chapter": 500})
 
     search = next(c for c in calls if "/search" in c["url"])
-    assert search["payload"]["collection_name"] == "novel_3"
+    assert search["payload"]["novel_id"] == 3
 
 
 def test_query_labels_context_with_chapter_numbers(client, wire):
@@ -540,14 +540,63 @@ def test_a_recap_reads_every_chapters_summary_when_all_exist(client, wire, gatew
     ("Catch me up", None, True),
     ("What happened recently with Nephis?", (1282, 1291), False),
     ("What happened in chapter 12?", (12, 12), True),
+    ("Who did Sunny meet in ch. 12?", (12, 12), False),
+    ("Tell me about chapter 12", (12, 12), False),
+    # the word before a chapter says how it limits the question: all of these meant chapter 20
+    ("What do we know about Nephis up to chapter 20?", (1, 20), False),
+    ("Recap everything before chapter 20", (1, 19), True),
+    ("How has Nephis changed since chapter 20?", (20, 1291), False),
+    ("What happened after chapter 20?", (21, 1291), True),
+    ("What did they do from chapter 992 to chapter 1291?", (992, 1291), False),
+    ("Who is with them around chapter 1231?", (1221, 1241), False),
+    ("Who is with them around chapter 5?", (1, 15), False),
+    ("What happened before chapter 1?", (1, 1), True),
+    # several mentions, as in a question really asked
+    ("In the sea he fell into around chapter 1231, what has he found up to chapter 1290?",
+     (1221, 1290), False),
+    # a summary of something is not a recap of the last chapters
+    ("Summarize what we know about Nephis", None, False),
+    ("Summarize the Forgotten Shore arc", None, False),
+    ("Give me a quick summary of the story so far", (1, 1291), True),
     ("Who did Sunny fight in chapters 3 to 5?", (3, 5), False),
     ("Who is Nephis?", None, False),
     ("What happened at the Dark City?", None, False),
 ])
 def test_questions_say_which_chapters_they_are_about_and_whether_they_want_a_recap(
         gateway_main, question, scope, recap):
-    assert gateway_main._question_scope(question, 1291) == scope
+    found = gateway_main._question_scope(question, 1291)
+    assert (found and found[:2]) == scope
     assert gateway_main._is_recap(question) == recap
+
+
+@pytest.mark.parametrize("question,limit", [
+    ("As of chapter 3, who is Alice?", 3),
+    ("Who is Alice, up to chapter 30?", 30),
+    ("Who did Alice meet in chapter 3?", 100),  # about chapter 3, with what is known by now
+    ("Who is Alice as of chapter 500?", 100),
+])
+def test_a_question_about_how_things_stood_is_answered_from_then(client, wire, question, limit):
+    # the search stopped at chapter 3, while the model and the name check were told the
+    # reader's chapter: a name first met in chapter 70 could be in the answer
+    calls, _ = wire({"/search": SEARCH_HIT, "/generate": GENERATED})
+
+    client.post("/query", json={"query": question, "novel_id": 3, "current_chapter": 100})
+
+    told = {c["url"].rsplit("/", 1)[1]: c["payload"]["current_chapter"] for c in calls}
+    assert told["generate"] == told["withhold-unread-names"] == limit
+    assert told["search"] <= limit
+
+
+def test_only_the_passages_that_fit_reach_the_model(client, wire, gateway_main):
+    long = [{"text": "x" * 20_000, "chapter_number": n, "chapter_title": "", "relevance_score": 0.1}
+            for n in (9, 8, 7)]  # best first
+    calls, _ = wire({"/search": {"results": long}, "/generate": GENERATED})
+
+    body = client.post("/query", json={"query": "Who?", "novel_id": 3, "current_chapter": 10}).json()
+
+    given = next(c for c in calls if "/generate" in c["url"])["payload"]["context_chunks"]
+    assert [s["chapter_number"] for s in body["sources"]] == [9, 8] and len(given) == 2
+    assert sum(map(len, given)) < gateway_main.PASSAGE_CHARACTERS
 
 
 def summaries_of_every_chapter(novel_id, start, end):
@@ -592,6 +641,27 @@ def test_a_recap_without_summaries_still_searches_only_its_chapters(client, wire
     search = next(c for c in calls if "/search" in c["url"])["payload"]
     assert (search["min_chapter"], search["current_chapter"]) == (98, 100)
     assert "not ready yet" in body["answer"]
+
+
+@pytest.mark.parametrize("chapter,read", [(1291, (1282, 1291)), (4, (1, 4))])
+def test_a_recap_that_names_no_chapters_covers_the_last_ten(client, wire, gateway_main, monkeypatch,
+                                                            chapter, read):
+    wire({"/generate": GENERATED})
+    monkeypatch.setattr(gateway_main, "_chapter_summaries", summaries_of_every_chapter)
+
+    body = client.post("/query", json={"query": "Catch me up", "novel_id": 3,
+                                       "current_chapter": chapter}).json()
+
+    assert [s["chapter_number"] for s in body["sources"]] == list(range(read[0], read[1] + 1))
+
+
+def test_the_chapter_just_read_can_be_asked_about(client, wire):
+    wire({"/search": SEARCH_HIT, "/generate": GENERATED})
+
+    body = client.post("/query", json={"query": "Who did Sunny meet in chapter 1291?", "novel_id": 3,
+                                       "current_chapter": 1291}).json()
+
+    assert body["answer"] == GENERATED["answer"]
 
 
 def test_a_chapter_not_reached_is_refused_before_any_search(client, wire):

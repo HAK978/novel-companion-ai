@@ -28,7 +28,7 @@ def store(ingestion_tasks, db_engine, monkeypatch):
 def api(retrieval_main, db_engine, monkeypatch):
     """The real retrieval endpoints on the test database; vector search stubbed out."""
     monkeypatch.setattr(retrieval_main, "engine", db_engine)
-    monkeypatch.setattr(retrieval_main, "search_chunks", lambda **kwargs: [])
+    monkeypatch.setattr(retrieval_main, "search_passages", lambda *args, **kwargs: [])
     client = TestClient(retrieval_main.app)
 
     def recall(name, at, novel_id=1):

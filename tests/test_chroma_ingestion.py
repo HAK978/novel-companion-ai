@@ -33,7 +33,8 @@ def ingest(ingestion_tasks, tmp_path, monkeypatch):
     monkeypatch.setattr(ingestion_tasks, "open_collection",
                         lambda c, name: real_open(c, name, embedding_fn=FakeEmbedding()))
     monkeypatch.setattr(ingestion_tasks, "engine",
-                        type("E", (), {"connect": lambda self: FakeConnection()})())
+                        type("E", (), {"connect": lambda self: FakeConnection(),
+                                       "begin": lambda self: FakeConnection()})())
 
     def _ingest(number, words, novel_id=1, version="v1"):
         # every word carries the version, so stored text shows which ingestion it came from

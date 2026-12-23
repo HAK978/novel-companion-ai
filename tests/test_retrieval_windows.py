@@ -1,4 +1,4 @@
-"""Search ranks windows and returns whole chunks, against a real (embedded) Chroma.
+"""Vector search ranks windows and returns whole chunks, against a real (embedded) Chroma.
 
 Chunks are stored as windows the embedding model reads whole (it ignores text past 256
 tokens). A stand-in model embeds by keyword here, so which window matches a question is
@@ -37,9 +37,12 @@ def store(retrieval_search, monkeypatch):
     client.delete_collection(name)
 
 
-def search(module, query, current_chapter=10, n_results=5):
-    return module.search_chunks(query=query, current_chapter=current_chapter,
-                                n_results=n_results, collection_name="any")
+def search(module, query, current_chapter=10, n_results=5, first=1):
+    """What vector search alone would answer with: its best passages, read back whole."""
+    collection = module.get_collection("any")
+    ranked = module.vector_hits(collection, query, first, current_chapter)[:n_results]
+    read = module._read(collection, ranked)
+    return [{"chapter_number": p[0], "chapter_title": read[p][0], "text": read[p][1]} for p in ranked]
 
 
 def test_a_match_late_in_a_chunk_returns_the_whole_chunk(retrieval_search, store):
@@ -81,6 +84,21 @@ def test_windows_past_the_readers_chapter_are_never_returned(retrieval_search, s
     results = search(retrieval_search, "alpha", current_chapter=5)
 
     assert [r["chapter_number"] for r in results] == [2]
+
+
+def test_windows_before_the_first_chapter_asked_about_are_never_returned(retrieval_search, store):
+    # chapter numbers in a question say nothing to an embedding: without a floor, a passage from
+    # a much earlier arc outranked the range asked for
+    store(2, 0, ["the alpha clue"])
+    store(6, 0, ["no keyword here"])
+
+    results = search(retrieval_search, "alpha", first=5)
+
+    assert [(r["chapter_number"], r["chapter_title"]) for r in results] == [(6, "Chapter 6")]
+
+
+def test_an_empty_collection_finds_nothing(retrieval_search, store):
+    assert search(retrieval_search, "alpha") == []
 
 
 def test_chunks_stored_before_windows_still_work(retrieval_search, store):

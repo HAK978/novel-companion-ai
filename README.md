@@ -35,6 +35,11 @@ who finished the book, so looking anything up means getting spoiled.
 retrieval service filters on `chapter_number <= current_chapter` before searching, so the
 model never sees unread text. The filter is enforced server-side, not left to the prompt.
 
+**Search by meaning and by words.** Vectors find a passage that answers a question put in the
+reader's own words; PostgreSQL full-text search finds names and unusual words, which embed
+poorly. The two rankings are merged, and the best 20 passages go to the model. On questions
+really asked while reading, that took the evidence found from 24% to 60%.
+
 **Small-to-big retrieval.** The embedding model reads only the first 256 tokens of a text,
 so each 400-word passage is indexed as smaller windows. Search ranks the windows and hands
 the model the whole passages they belong to. Four designs were benchmarked on the same
@@ -85,7 +90,7 @@ questions about people who don't exist, scored in code (see [Evaluation](#evalua
    └────┬────┘       └──────────┘        └──────────┘
         │
    ┌────▼───────┐
-   │ PostgreSQL │  chapters, characters, relationships, progress
+   │ PostgreSQL │  chapters and their text, characters, progress
    └────────────┘
 ```
 
@@ -95,8 +100,8 @@ questions about people who don't exist, scored in code (see [Evaluation](#evalua
   tokens of a text.
   A background worker also writes a short summary of each chapter, for questions that span
   many chapters.
-- **Retrieval** — vector search with chapter filtering and range scoping: windows are ranked,
-  and whole chunks are returned
+- **Retrieval** — vector and full-text search with chapter filtering and range scoping, merged
+  by rank; windows are searched and whole chunks returned
 - **Generation** — prompts and calls to the language model: any OpenAI-compatible endpoint,
   vLLM by default
 
@@ -206,7 +211,7 @@ Working: ingestion at scale, question answering, summaries, progress tracking, t
 server and the web UI, with every novel fully isolated. Character questions are answered
 through search; the structured character graph is not populated yet.
 
-Next: hybrid keyword and vector search with reranking, the character graph through
+Next: one database for text and vectors, the character graph through
 schema-constrained extraction, streaming responses and request tracing.
 
 ## Tests

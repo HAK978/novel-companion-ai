@@ -113,7 +113,8 @@ def pipeline(ingestion_tasks, monkeypatch):
     generation_calls = []
 
     monkeypatch.setattr(ingestion_tasks, "_get_collection", lambda name: collection)
-    fake_engine = type("E", (), {"connect": lambda self: FakeConnection()})()
+    fake_engine = type("E", (), {"connect": lambda self: FakeConnection(),
+                                 "begin": lambda self: FakeConnection()})()
     monkeypatch.setattr(ingestion_tasks, "engine", fake_engine)
 
     def fake_post(url, **kwargs):

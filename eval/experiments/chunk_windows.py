@@ -262,12 +262,12 @@ def main():
     found = {v: [passages(indexes, v, i["question"], i["current_chapter"]) for i in items]
              for v in VARIANTS}
 
-    # 'base' should be what the app retrieves today
+    # 'base' was what the app retrieved until windows (2026-10-06) and keyword search (2026-12-22)
     same = 0
     for item, mine in zip(items, found["base"], strict=True):
         live = httpx.post(f"{args.retrieval}/search", timeout=60, json={
             "query": item["question"], "current_chapter": item["current_chapter"],
-            "n_results": 5, "collection_name": f"novel_{args.live_novel}"}).json()["results"]
+            "n_results": 5, "novel_id": args.live_novel}).json()["results"]
         same += [r["text"] for r in live] == [r["text"] for r in mine]
     report["base_matches_live_app"] = f"{same} of {len(items)} questions"
     print("base matches the live app on", report["base_matches_live_app"], flush=True)

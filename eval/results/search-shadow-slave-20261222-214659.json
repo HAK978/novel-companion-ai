@@ -1,0 +1,5507 @@
+{
+ "set": "eval/sets/shadow-slave.search.jsonl",
+ "note": "vectors and keywords, 20 passages, chapters in questions read right",
+ "date": "2026-12-22T21:46:59",
+ "revision": "a7e526a-dirty",
+ "summary": [
+  {
+   "family": "generated",
+   "asked": "at its chapter",
+   "questions": 100,
+   "complete": 83,
+   "parts_found": 0.83,
+   "passages": 20
+  },
+  {
+   "family": "generated",
+   "asked": "later",
+   "questions": 100,
+   "complete": 76,
+   "parts_found": 0.76,
+   "passages": 20
+  },
+  {
+   "family": "reworded",
+   "asked": "at its chapter",
+   "questions": 100,
+   "complete": 73,
+   "parts_found": 0.73,
+   "passages": 20
+  },
+  {
+   "family": "reworded",
+   "asked": "later",
+   "questions": 100,
+   "complete": 53,
+   "parts_found": 0.53,
+   "passages": 20
+  },
+  {
+   "family": "real",
+   "asked": "once",
+   "questions": 13,
+   "complete": 4,
+   "parts_found": 0.6,
+   "passages": 20
+  }
+ ],
+ "compared_with": "eval/results/search-shadow-slave-20261222-213234.json",
+ "changes": [
+  {
+   "family": "generated",
+   "asked": "at its chapter",
+   "compared": 100,
+   "gained": 27,
+   "lost": 0,
+   "p": 0.0
+  },
+  {
+   "family": "generated",
+   "asked": "later",
+   "compared": 100,
+   "gained": 34,
+   "lost": 0,
+   "p": 0.0
+  },
+  {
+   "family": "reworded",
+   "asked": "at its chapter",
+   "compared": 100,
+   "gained": 27,
+   "lost": 4,
+   "p": 0.0
+  },
+  {
+   "family": "reworded",
+   "asked": "later",
+   "compared": 100,
+   "gained": 20,
+   "lost": 0,
+   "p": 0.0
+  },
+  {
+   "family": "real",
+   "asked": "once",
+   "compared": 13,
+   "gained": 9,
+   "lost": 0,
+   "p": 0.0039
+  }
+ ],
+ "results": [
+  {
+   "id": "ss-003",
+   "family": "generated",
+   "chapter": 7,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 3.658
+  },
+  {
+   "id": "ss-003",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 3.303
+  },
+  {
+   "id": "ss-004",
+   "family": "generated",
+   "chapter": 13,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 3.917
+  },
+  {
+   "id": "ss-004",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 3.953
+  },
+  {
+   "id": "ss-005",
+   "family": "generated",
+   "chapter": 13,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 3.236
+  },
+  {
+   "id": "ss-005",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 4.357
+  },
+  {
+   "id": "ss-006",
+   "family": "generated",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 3.948
+  },
+  {
+   "id": "ss-006",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 4.359
+  },
+  {
+   "id": "ss-007",
+   "family": "generated",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.864
+  },
+  {
+   "id": "ss-007",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.283
+  },
+  {
+   "id": "ss-008",
+   "family": "generated",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.753
+  },
+  {
+   "id": "ss-008",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.664
+  },
+  {
+   "id": "ss-009",
+   "family": "generated",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.746
+  },
+  {
+   "id": "ss-009",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.335
+  },
+  {
+   "id": "ss-010",
+   "family": "generated",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.055
+  },
+  {
+   "id": "ss-010",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.373
+  },
+  {
+   "id": "ss-013",
+   "family": "generated",
+   "chapter": 25,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.14
+  },
+  {
+   "id": "ss-013",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.413
+  },
+  {
+   "id": "ss-015",
+   "family": "generated",
+   "chapter": 31,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.981
+  },
+  {
+   "id": "ss-015",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.619
+  },
+  {
+   "id": "ss-016",
+   "family": "generated",
+   "chapter": 31,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.234
+  },
+  {
+   "id": "ss-016",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.091
+  },
+  {
+   "id": "ss-020",
+   "family": "generated",
+   "chapter": 43,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.591
+  },
+  {
+   "id": "ss-020",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.464
+  },
+  {
+   "id": "ss-023",
+   "family": "generated",
+   "chapter": 43,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.012
+  },
+  {
+   "id": "ss-023",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.116
+  },
+  {
+   "id": "ss-024",
+   "family": "generated",
+   "chapter": 49,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.94
+  },
+  {
+   "id": "ss-024",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.37
+  },
+  {
+   "id": "ss-029",
+   "family": "generated",
+   "chapter": 61,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.964
+  },
+  {
+   "id": "ss-029",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.296
+  },
+  {
+   "id": "ss-035",
+   "family": "generated",
+   "chapter": 73,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.99
+  },
+  {
+   "id": "ss-035",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.943
+  },
+  {
+   "id": "ss-036",
+   "family": "generated",
+   "chapter": 73,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.554
+  },
+  {
+   "id": "ss-036",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.283
+  },
+  {
+   "id": "ss-040",
+   "family": "generated",
+   "chapter": 85,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.734
+  },
+  {
+   "id": "ss-040",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.229
+  },
+  {
+   "id": "ss-043",
+   "family": "generated",
+   "chapter": 91,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.891
+  },
+  {
+   "id": "ss-043",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.0
+  },
+  {
+   "id": "ss-048",
+   "family": "generated",
+   "chapter": 97,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.881
+  },
+  {
+   "id": "ss-048",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.284
+  },
+  {
+   "id": "ss-052",
+   "family": "generated",
+   "chapter": 103,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.982
+  },
+  {
+   "id": "ss-052",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.96
+  },
+  {
+   "id": "ss-055",
+   "family": "generated",
+   "chapter": 109,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.142
+  },
+  {
+   "id": "ss-055",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.143
+  },
+  {
+   "id": "ss-056",
+   "family": "generated",
+   "chapter": 109,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.186
+  },
+  {
+   "id": "ss-056",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.431
+  },
+  {
+   "id": "ss-057",
+   "family": "generated",
+   "chapter": 109,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.116
+  },
+  {
+   "id": "ss-057",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.612
+  },
+  {
+   "id": "ss-060",
+   "family": "generated",
+   "chapter": 115,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.207
+  },
+  {
+   "id": "ss-060",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.274
+  },
+  {
+   "id": "ss-061",
+   "family": "generated",
+   "chapter": 115,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.045
+  },
+  {
+   "id": "ss-061",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.321
+  },
+  {
+   "id": "ss-064",
+   "family": "generated",
+   "chapter": 122,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.895
+  },
+  {
+   "id": "ss-064",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.625
+  },
+  {
+   "id": "ss-067",
+   "family": "generated",
+   "chapter": 122,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.188
+  },
+  {
+   "id": "ss-067",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.076
+  },
+  {
+   "id": "ss-068",
+   "family": "generated",
+   "chapter": 128,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.932
+  },
+  {
+   "id": "ss-068",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.404
+  },
+  {
+   "id": "ss-077",
+   "family": "generated",
+   "chapter": 140,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.897
+  },
+  {
+   "id": "ss-077",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.204
+  },
+  {
+   "id": "ss-081",
+   "family": "generated",
+   "chapter": 146,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.749
+  },
+  {
+   "id": "ss-081",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.037
+  },
+  {
+   "id": "ss-085",
+   "family": "generated",
+   "chapter": 158,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.815
+  },
+  {
+   "id": "ss-085",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.011
+  },
+  {
+   "id": "ss-087",
+   "family": "generated",
+   "chapter": 158,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.126
+  },
+  {
+   "id": "ss-087",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.09
+  },
+  {
+   "id": "ss-091",
+   "family": "generated",
+   "chapter": 170,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.762
+  },
+  {
+   "id": "ss-091",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.45
+  },
+  {
+   "id": "ss-093",
+   "family": "generated",
+   "chapter": 176,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.958
+  },
+  {
+   "id": "ss-093",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.362
+  },
+  {
+   "id": "ss-094",
+   "family": "generated",
+   "chapter": 176,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.177
+  },
+  {
+   "id": "ss-094",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.084
+  },
+  {
+   "id": "ss-095",
+   "family": "generated",
+   "chapter": 176,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.702
+  },
+  {
+   "id": "ss-095",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.719
+  },
+  {
+   "id": "ss-097",
+   "family": "generated",
+   "chapter": 182,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.151
+  },
+  {
+   "id": "ss-097",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.229
+  },
+  {
+   "id": "ss-101",
+   "family": "generated",
+   "chapter": 188,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.793
+  },
+  {
+   "id": "ss-101",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.334
+  },
+  {
+   "id": "ss-108",
+   "family": "generated",
+   "chapter": 200,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.03
+  },
+  {
+   "id": "ss-108",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.322
+  },
+  {
+   "id": "ss-109",
+   "family": "generated",
+   "chapter": 206,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.841
+  },
+  {
+   "id": "ss-109",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.936
+  },
+  {
+   "id": "ss-111",
+   "family": "generated",
+   "chapter": 206,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.718
+  },
+  {
+   "id": "ss-111",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.936
+  },
+  {
+   "id": "ss-114",
+   "family": "generated",
+   "chapter": 212,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.923
+  },
+  {
+   "id": "ss-114",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.134
+  },
+  {
+   "id": "ss-115",
+   "family": "generated",
+   "chapter": 218,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.799
+  },
+  {
+   "id": "ss-115",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.427
+  },
+  {
+   "id": "ss-116",
+   "family": "generated",
+   "chapter": 218,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.064
+  },
+  {
+   "id": "ss-116",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.15
+  },
+  {
+   "id": "ss-118",
+   "family": "generated",
+   "chapter": 224,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.448
+  },
+  {
+   "id": "ss-118",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.224
+  },
+  {
+   "id": "ss-127",
+   "family": "generated",
+   "chapter": 236,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.4
+  },
+  {
+   "id": "ss-127",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.411
+  },
+  {
+   "id": "ss-128",
+   "family": "generated",
+   "chapter": 243,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.295
+  },
+  {
+   "id": "ss-128",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.04
+  },
+  {
+   "id": "ss-130",
+   "family": "generated",
+   "chapter": 243,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.255
+  },
+  {
+   "id": "ss-130",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.131
+  },
+  {
+   "id": "ss-133",
+   "family": "generated",
+   "chapter": 249,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.736
+  },
+  {
+   "id": "ss-133",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.232
+  },
+  {
+   "id": "ss-134",
+   "family": "generated",
+   "chapter": 249,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.765
+  },
+  {
+   "id": "ss-134",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.942
+  },
+  {
+   "id": "ss-135",
+   "family": "generated",
+   "chapter": 249,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.834
+  },
+  {
+   "id": "ss-135",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.326
+  },
+  {
+   "id": "ss-137",
+   "family": "generated",
+   "chapter": 261,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.82
+  },
+  {
+   "id": "ss-137",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.439
+  },
+  {
+   "id": "ss-138",
+   "family": "generated",
+   "chapter": 261,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.234
+  },
+  {
+   "id": "ss-138",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.676
+  },
+  {
+   "id": "ss-143",
+   "family": "generated",
+   "chapter": 273,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.389
+  },
+  {
+   "id": "ss-143",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.502
+  },
+  {
+   "id": "ss-145",
+   "family": "generated",
+   "chapter": 273,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.243
+  },
+  {
+   "id": "ss-145",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.49
+  },
+  {
+   "id": "ss-149",
+   "family": "generated",
+   "chapter": 279,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.902
+  },
+  {
+   "id": "ss-149",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.902
+  },
+  {
+   "id": "ss-152",
+   "family": "generated",
+   "chapter": 285,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.634
+  },
+  {
+   "id": "ss-152",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.069
+  },
+  {
+   "id": "ss-153",
+   "family": "generated",
+   "chapter": 285,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.643
+  },
+  {
+   "id": "ss-153",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.334
+  },
+  {
+   "id": "ss-155",
+   "family": "generated",
+   "chapter": 291,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.922
+  },
+  {
+   "id": "ss-155",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.509
+  },
+  {
+   "id": "ss-157",
+   "family": "generated",
+   "chapter": 297,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.035
+  },
+  {
+   "id": "ss-157",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.499
+  },
+  {
+   "id": "ss-159",
+   "family": "generated",
+   "chapter": 303,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.163
+  },
+  {
+   "id": "ss-159",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.26
+  },
+  {
+   "id": "ss-161",
+   "family": "generated",
+   "chapter": 303,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.863
+  },
+  {
+   "id": "ss-161",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.198
+  },
+  {
+   "id": "ss-162",
+   "family": "generated",
+   "chapter": 309,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.783
+  },
+  {
+   "id": "ss-162",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.107
+  },
+  {
+   "id": "ss-163",
+   "family": "generated",
+   "chapter": 309,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.98
+  },
+  {
+   "id": "ss-163",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.87
+  },
+  {
+   "id": "ss-166",
+   "family": "generated",
+   "chapter": 315,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.889
+  },
+  {
+   "id": "ss-166",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.051
+  },
+  {
+   "id": "ss-167",
+   "family": "generated",
+   "chapter": 315,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.773
+  },
+  {
+   "id": "ss-167",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.891
+  },
+  {
+   "id": "ss-173",
+   "family": "generated",
+   "chapter": 327,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.707
+  },
+  {
+   "id": "ss-173",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.148
+  },
+  {
+   "id": "ss-175",
+   "family": "generated",
+   "chapter": 333,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.906
+  },
+  {
+   "id": "ss-175",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.624
+  },
+  {
+   "id": "ss-177",
+   "family": "generated",
+   "chapter": 339,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.055
+  },
+  {
+   "id": "ss-177",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.564
+  },
+  {
+   "id": "ss-180",
+   "family": "generated",
+   "chapter": 339,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.216
+  },
+  {
+   "id": "ss-180",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.858
+  },
+  {
+   "id": "ss-181",
+   "family": "generated",
+   "chapter": 345,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.158
+  },
+  {
+   "id": "ss-181",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.489
+  },
+  {
+   "id": "ss-188",
+   "family": "generated",
+   "chapter": 357,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.362
+  },
+  {
+   "id": "ss-188",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.434
+  },
+  {
+   "id": "ss-189",
+   "family": "generated",
+   "chapter": 364,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.964
+  },
+  {
+   "id": "ss-189",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.273
+  },
+  {
+   "id": "ss-191",
+   "family": "generated",
+   "chapter": 364,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.113
+  },
+  {
+   "id": "ss-191",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.12
+  },
+  {
+   "id": "ss-195",
+   "family": "generated",
+   "chapter": 370,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.013
+  },
+  {
+   "id": "ss-195",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.228
+  },
+  {
+   "id": "ss-199",
+   "family": "generated",
+   "chapter": 376,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.033
+  },
+  {
+   "id": "ss-199",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.524
+  },
+  {
+   "id": "ss-200",
+   "family": "generated",
+   "chapter": 382,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.981
+  },
+  {
+   "id": "ss-200",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.267
+  },
+  {
+   "id": "ss-201",
+   "family": "generated",
+   "chapter": 382,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.195
+  },
+  {
+   "id": "ss-201",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.364
+  },
+  {
+   "id": "ss-202",
+   "family": "generated",
+   "chapter": 382,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.825
+  },
+  {
+   "id": "ss-202",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.136
+  },
+  {
+   "id": "ss-207",
+   "family": "generated",
+   "chapter": 394,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.083
+  },
+  {
+   "id": "ss-207",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.588
+  },
+  {
+   "id": "ss-210",
+   "family": "generated",
+   "chapter": 394,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.432
+  },
+  {
+   "id": "ss-210",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.361
+  },
+  {
+   "id": "ss-212",
+   "family": "generated",
+   "chapter": 400,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.508
+  },
+  {
+   "id": "ss-212",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.757
+  },
+  {
+   "id": "ss-215",
+   "family": "generated",
+   "chapter": 400,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.463
+  },
+  {
+   "id": "ss-215",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.276
+  },
+  {
+   "id": "ss-219",
+   "family": "generated",
+   "chapter": 412,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.427
+  },
+  {
+   "id": "ss-219",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.175
+  },
+  {
+   "id": "ss-221",
+   "family": "generated",
+   "chapter": 412,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.774
+  },
+  {
+   "id": "ss-221",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.284
+  },
+  {
+   "id": "ss-225",
+   "family": "generated",
+   "chapter": 424,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.115
+  },
+  {
+   "id": "ss-225",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.23
+  },
+  {
+   "id": "ss-227",
+   "family": "generated",
+   "chapter": 424,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.031
+  },
+  {
+   "id": "ss-227",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.729
+  },
+  {
+   "id": "ss-231",
+   "family": "generated",
+   "chapter": 430,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.504
+  },
+  {
+   "id": "ss-231",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.439
+  },
+  {
+   "id": "ss-236",
+   "family": "generated",
+   "chapter": 442,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.408
+  },
+  {
+   "id": "ss-236",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.453
+  },
+  {
+   "id": "ss-238",
+   "family": "generated",
+   "chapter": 442,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.223
+  },
+  {
+   "id": "ss-238",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.385
+  },
+  {
+   "id": "ss-241",
+   "family": "generated",
+   "chapter": 448,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.21
+  },
+  {
+   "id": "ss-241",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.777
+  },
+  {
+   "id": "ss-243",
+   "family": "generated",
+   "chapter": 454,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.506
+  },
+  {
+   "id": "ss-243",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.623
+  },
+  {
+   "id": "ss-248",
+   "family": "generated",
+   "chapter": 460,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.007
+  },
+  {
+   "id": "ss-248",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.441
+  },
+  {
+   "id": "ss-250",
+   "family": "generated",
+   "chapter": 460,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.369
+  },
+  {
+   "id": "ss-250",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.913
+  },
+  {
+   "id": "ss-251",
+   "family": "generated",
+   "chapter": 460,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.21
+  },
+  {
+   "id": "ss-251",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.255
+  },
+  {
+   "id": "ss-255",
+   "family": "generated",
+   "chapter": 466,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.752
+  },
+  {
+   "id": "ss-255",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.087
+  },
+  {
+   "id": "ss-257",
+   "family": "generated",
+   "chapter": 472,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.906
+  },
+  {
+   "id": "ss-257",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.311
+  },
+  {
+   "id": "ss-260",
+   "family": "generated",
+   "chapter": 510,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.303
+  },
+  {
+   "id": "ss-260",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.372
+  },
+  {
+   "id": "ss-261",
+   "family": "generated",
+   "chapter": 510,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.804
+  },
+  {
+   "id": "ss-261",
+   "family": "generated",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.321
+  },
+  {
+   "id": "ss-003-reworded",
+   "family": "reworded",
+   "chapter": 7,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.036
+  },
+  {
+   "id": "ss-003-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.204
+  },
+  {
+   "id": "ss-004-reworded",
+   "family": "reworded",
+   "chapter": 13,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.815
+  },
+  {
+   "id": "ss-004-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.913
+  },
+  {
+   "id": "ss-005-reworded",
+   "family": "reworded",
+   "chapter": 13,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.814
+  },
+  {
+   "id": "ss-005-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.137
+  },
+  {
+   "id": "ss-006-reworded",
+   "family": "reworded",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.784
+  },
+  {
+   "id": "ss-006-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.209
+  },
+  {
+   "id": "ss-007-reworded",
+   "family": "reworded",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.992
+  },
+  {
+   "id": "ss-007-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.554
+  },
+  {
+   "id": "ss-008-reworded",
+   "family": "reworded",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.819
+  },
+  {
+   "id": "ss-008-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.313
+  },
+  {
+   "id": "ss-009-reworded",
+   "family": "reworded",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.243
+  },
+  {
+   "id": "ss-009-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.259
+  },
+  {
+   "id": "ss-010-reworded",
+   "family": "reworded",
+   "chapter": 19,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.619
+  },
+  {
+   "id": "ss-010-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.938
+  },
+  {
+   "id": "ss-013-reworded",
+   "family": "reworded",
+   "chapter": 25,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.8
+  },
+  {
+   "id": "ss-013-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.859
+  },
+  {
+   "id": "ss-015-reworded",
+   "family": "reworded",
+   "chapter": 31,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.633
+  },
+  {
+   "id": "ss-015-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.78
+  },
+  {
+   "id": "ss-016-reworded",
+   "family": "reworded",
+   "chapter": 31,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.619
+  },
+  {
+   "id": "ss-016-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.039
+  },
+  {
+   "id": "ss-020-reworded",
+   "family": "reworded",
+   "chapter": 43,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.888
+  },
+  {
+   "id": "ss-020-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.591
+  },
+  {
+   "id": "ss-023-reworded",
+   "family": "reworded",
+   "chapter": 43,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.929
+  },
+  {
+   "id": "ss-023-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.239
+  },
+  {
+   "id": "ss-024-reworded",
+   "family": "reworded",
+   "chapter": 49,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.03
+  },
+  {
+   "id": "ss-024-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.139
+  },
+  {
+   "id": "ss-029-reworded",
+   "family": "reworded",
+   "chapter": 61,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.816
+  },
+  {
+   "id": "ss-029-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.987
+  },
+  {
+   "id": "ss-035-reworded",
+   "family": "reworded",
+   "chapter": 73,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.656
+  },
+  {
+   "id": "ss-035-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.195
+  },
+  {
+   "id": "ss-036-reworded",
+   "family": "reworded",
+   "chapter": 73,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.753
+  },
+  {
+   "id": "ss-036-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.781
+  },
+  {
+   "id": "ss-040-reworded",
+   "family": "reworded",
+   "chapter": 85,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.77
+  },
+  {
+   "id": "ss-040-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.185
+  },
+  {
+   "id": "ss-043-reworded",
+   "family": "reworded",
+   "chapter": 91,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.962
+  },
+  {
+   "id": "ss-043-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.212
+  },
+  {
+   "id": "ss-048-reworded",
+   "family": "reworded",
+   "chapter": 97,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.821
+  },
+  {
+   "id": "ss-048-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.323
+  },
+  {
+   "id": "ss-052-reworded",
+   "family": "reworded",
+   "chapter": 103,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.86
+  },
+  {
+   "id": "ss-052-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.261
+  },
+  {
+   "id": "ss-055-reworded",
+   "family": "reworded",
+   "chapter": 109,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.894
+  },
+  {
+   "id": "ss-055-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.91
+  },
+  {
+   "id": "ss-056-reworded",
+   "family": "reworded",
+   "chapter": 109,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.143
+  },
+  {
+   "id": "ss-056-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.216
+  },
+  {
+   "id": "ss-057-reworded",
+   "family": "reworded",
+   "chapter": 109,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.859
+  },
+  {
+   "id": "ss-057-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.409
+  },
+  {
+   "id": "ss-060-reworded",
+   "family": "reworded",
+   "chapter": 115,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.355
+  },
+  {
+   "id": "ss-060-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.031
+  },
+  {
+   "id": "ss-061-reworded",
+   "family": "reworded",
+   "chapter": 115,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.962
+  },
+  {
+   "id": "ss-061-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.459
+  },
+  {
+   "id": "ss-064-reworded",
+   "family": "reworded",
+   "chapter": 122,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.106
+  },
+  {
+   "id": "ss-064-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.253
+  },
+  {
+   "id": "ss-067-reworded",
+   "family": "reworded",
+   "chapter": 122,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.841
+  },
+  {
+   "id": "ss-067-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.727
+  },
+  {
+   "id": "ss-068-reworded",
+   "family": "reworded",
+   "chapter": 128,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.893
+  },
+  {
+   "id": "ss-068-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.224
+  },
+  {
+   "id": "ss-077-reworded",
+   "family": "reworded",
+   "chapter": 140,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.828
+  },
+  {
+   "id": "ss-077-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.19
+  },
+  {
+   "id": "ss-081-reworded",
+   "family": "reworded",
+   "chapter": 146,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.097
+  },
+  {
+   "id": "ss-081-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.099
+  },
+  {
+   "id": "ss-085-reworded",
+   "family": "reworded",
+   "chapter": 158,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.954
+  },
+  {
+   "id": "ss-085-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.411
+  },
+  {
+   "id": "ss-087-reworded",
+   "family": "reworded",
+   "chapter": 158,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.951
+  },
+  {
+   "id": "ss-087-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.11
+  },
+  {
+   "id": "ss-091-reworded",
+   "family": "reworded",
+   "chapter": 170,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.677
+  },
+  {
+   "id": "ss-091-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.672
+  },
+  {
+   "id": "ss-093-reworded",
+   "family": "reworded",
+   "chapter": 176,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.071
+  },
+  {
+   "id": "ss-093-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.39
+  },
+  {
+   "id": "ss-094-reworded",
+   "family": "reworded",
+   "chapter": 176,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.919
+  },
+  {
+   "id": "ss-094-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.281
+  },
+  {
+   "id": "ss-095-reworded",
+   "family": "reworded",
+   "chapter": 176,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.945
+  },
+  {
+   "id": "ss-095-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.306
+  },
+  {
+   "id": "ss-097-reworded",
+   "family": "reworded",
+   "chapter": 182,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.948
+  },
+  {
+   "id": "ss-097-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.028
+  },
+  {
+   "id": "ss-101-reworded",
+   "family": "reworded",
+   "chapter": 188,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.729
+  },
+  {
+   "id": "ss-101-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.961
+  },
+  {
+   "id": "ss-108-reworded",
+   "family": "reworded",
+   "chapter": 200,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.775
+  },
+  {
+   "id": "ss-108-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.647
+  },
+  {
+   "id": "ss-109-reworded",
+   "family": "reworded",
+   "chapter": 206,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.661
+  },
+  {
+   "id": "ss-109-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.895
+  },
+  {
+   "id": "ss-111-reworded",
+   "family": "reworded",
+   "chapter": 206,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.187
+  },
+  {
+   "id": "ss-111-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.544
+  },
+  {
+   "id": "ss-114-reworded",
+   "family": "reworded",
+   "chapter": 212,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.33
+  },
+  {
+   "id": "ss-114-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.601
+  },
+  {
+   "id": "ss-115-reworded",
+   "family": "reworded",
+   "chapter": 218,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.38
+  },
+  {
+   "id": "ss-115-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.61
+  },
+  {
+   "id": "ss-116-reworded",
+   "family": "reworded",
+   "chapter": 218,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.968
+  },
+  {
+   "id": "ss-116-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.055
+  },
+  {
+   "id": "ss-118-reworded",
+   "family": "reworded",
+   "chapter": 224,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.673
+  },
+  {
+   "id": "ss-118-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.841
+  },
+  {
+   "id": "ss-127-reworded",
+   "family": "reworded",
+   "chapter": 236,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.101
+  },
+  {
+   "id": "ss-127-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.891
+  },
+  {
+   "id": "ss-128-reworded",
+   "family": "reworded",
+   "chapter": 243,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.348
+  },
+  {
+   "id": "ss-128-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.651
+  },
+  {
+   "id": "ss-130-reworded",
+   "family": "reworded",
+   "chapter": 243,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.246
+  },
+  {
+   "id": "ss-130-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.394
+  },
+  {
+   "id": "ss-133-reworded",
+   "family": "reworded",
+   "chapter": 249,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.8
+  },
+  {
+   "id": "ss-133-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.568
+  },
+  {
+   "id": "ss-134-reworded",
+   "family": "reworded",
+   "chapter": 249,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.033
+  },
+  {
+   "id": "ss-134-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.559
+  },
+  {
+   "id": "ss-135-reworded",
+   "family": "reworded",
+   "chapter": 249,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.081
+  },
+  {
+   "id": "ss-135-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.144
+  },
+  {
+   "id": "ss-137-reworded",
+   "family": "reworded",
+   "chapter": 261,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.995
+  },
+  {
+   "id": "ss-137-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.46
+  },
+  {
+   "id": "ss-138-reworded",
+   "family": "reworded",
+   "chapter": 261,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.009
+  },
+  {
+   "id": "ss-138-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.22
+  },
+  {
+   "id": "ss-143-reworded",
+   "family": "reworded",
+   "chapter": 273,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.877
+  },
+  {
+   "id": "ss-143-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.418
+  },
+  {
+   "id": "ss-145-reworded",
+   "family": "reworded",
+   "chapter": 273,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.171
+  },
+  {
+   "id": "ss-145-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.761
+  },
+  {
+   "id": "ss-149-reworded",
+   "family": "reworded",
+   "chapter": 279,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.807
+  },
+  {
+   "id": "ss-149-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.065
+  },
+  {
+   "id": "ss-152-reworded",
+   "family": "reworded",
+   "chapter": 285,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.963
+  },
+  {
+   "id": "ss-152-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.109
+  },
+  {
+   "id": "ss-153-reworded",
+   "family": "reworded",
+   "chapter": 285,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.946
+  },
+  {
+   "id": "ss-153-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.049
+  },
+  {
+   "id": "ss-155-reworded",
+   "family": "reworded",
+   "chapter": 291,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.724
+  },
+  {
+   "id": "ss-155-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.177
+  },
+  {
+   "id": "ss-157-reworded",
+   "family": "reworded",
+   "chapter": 297,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.614
+  },
+  {
+   "id": "ss-157-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.951
+  },
+  {
+   "id": "ss-159-reworded",
+   "family": "reworded",
+   "chapter": 303,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.788
+  },
+  {
+   "id": "ss-159-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.408
+  },
+  {
+   "id": "ss-161-reworded",
+   "family": "reworded",
+   "chapter": 303,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.102
+  },
+  {
+   "id": "ss-161-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.282
+  },
+  {
+   "id": "ss-162-reworded",
+   "family": "reworded",
+   "chapter": 309,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.063
+  },
+  {
+   "id": "ss-162-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.164
+  },
+  {
+   "id": "ss-163-reworded",
+   "family": "reworded",
+   "chapter": 309,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.938
+  },
+  {
+   "id": "ss-163-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.229
+  },
+  {
+   "id": "ss-166-reworded",
+   "family": "reworded",
+   "chapter": 315,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.049
+  },
+  {
+   "id": "ss-166-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.232
+  },
+  {
+   "id": "ss-167-reworded",
+   "family": "reworded",
+   "chapter": 315,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.889
+  },
+  {
+   "id": "ss-167-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.369
+  },
+  {
+   "id": "ss-173-reworded",
+   "family": "reworded",
+   "chapter": 327,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.454
+  },
+  {
+   "id": "ss-173-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.803
+  },
+  {
+   "id": "ss-175-reworded",
+   "family": "reworded",
+   "chapter": 333,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.113
+  },
+  {
+   "id": "ss-175-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.528
+  },
+  {
+   "id": "ss-177-reworded",
+   "family": "reworded",
+   "chapter": 339,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.95
+  },
+  {
+   "id": "ss-177-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.11
+  },
+  {
+   "id": "ss-180-reworded",
+   "family": "reworded",
+   "chapter": 339,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.834
+  },
+  {
+   "id": "ss-180-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.092
+  },
+  {
+   "id": "ss-181-reworded",
+   "family": "reworded",
+   "chapter": 345,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.745
+  },
+  {
+   "id": "ss-181-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.229
+  },
+  {
+   "id": "ss-188-reworded",
+   "family": "reworded",
+   "chapter": 357,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.057
+  },
+  {
+   "id": "ss-188-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.153
+  },
+  {
+   "id": "ss-189-reworded",
+   "family": "reworded",
+   "chapter": 364,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.118
+  },
+  {
+   "id": "ss-189-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.156
+  },
+  {
+   "id": "ss-191-reworded",
+   "family": "reworded",
+   "chapter": 364,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.051
+  },
+  {
+   "id": "ss-191-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.865
+  },
+  {
+   "id": "ss-195-reworded",
+   "family": "reworded",
+   "chapter": 370,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.688
+  },
+  {
+   "id": "ss-195-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.053
+  },
+  {
+   "id": "ss-199-reworded",
+   "family": "reworded",
+   "chapter": 376,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.64
+  },
+  {
+   "id": "ss-199-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.796
+  },
+  {
+   "id": "ss-200-reworded",
+   "family": "reworded",
+   "chapter": 382,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.832
+  },
+  {
+   "id": "ss-200-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.376
+  },
+  {
+   "id": "ss-201-reworded",
+   "family": "reworded",
+   "chapter": 382,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.332
+  },
+  {
+   "id": "ss-201-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.997
+  },
+  {
+   "id": "ss-202-reworded",
+   "family": "reworded",
+   "chapter": 382,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.997
+  },
+  {
+   "id": "ss-202-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.267
+  },
+  {
+   "id": "ss-207-reworded",
+   "family": "reworded",
+   "chapter": 394,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.796
+  },
+  {
+   "id": "ss-207-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.068
+  },
+  {
+   "id": "ss-210-reworded",
+   "family": "reworded",
+   "chapter": 394,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.029
+  },
+  {
+   "id": "ss-210-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.223
+  },
+  {
+   "id": "ss-212-reworded",
+   "family": "reworded",
+   "chapter": 400,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.279
+  },
+  {
+   "id": "ss-212-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.686
+  },
+  {
+   "id": "ss-215-reworded",
+   "family": "reworded",
+   "chapter": 400,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.129
+  },
+  {
+   "id": "ss-215-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.515
+  },
+  {
+   "id": "ss-219-reworded",
+   "family": "reworded",
+   "chapter": 412,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.217
+  },
+  {
+   "id": "ss-219-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.284
+  },
+  {
+   "id": "ss-221-reworded",
+   "family": "reworded",
+   "chapter": 412,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.08
+  },
+  {
+   "id": "ss-221-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.886
+  },
+  {
+   "id": "ss-225-reworded",
+   "family": "reworded",
+   "chapter": 424,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.945
+  },
+  {
+   "id": "ss-225-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.146
+  },
+  {
+   "id": "ss-227-reworded",
+   "family": "reworded",
+   "chapter": 424,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.797
+  },
+  {
+   "id": "ss-227-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.754
+  },
+  {
+   "id": "ss-231-reworded",
+   "family": "reworded",
+   "chapter": 430,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.735
+  },
+  {
+   "id": "ss-231-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.033
+  },
+  {
+   "id": "ss-236-reworded",
+   "family": "reworded",
+   "chapter": 442,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.037
+  },
+  {
+   "id": "ss-236-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.318
+  },
+  {
+   "id": "ss-238-reworded",
+   "family": "reworded",
+   "chapter": 442,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.935
+  },
+  {
+   "id": "ss-238-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.238
+  },
+  {
+   "id": "ss-241-reworded",
+   "family": "reworded",
+   "chapter": 448,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.988
+  },
+  {
+   "id": "ss-241-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.234
+  },
+  {
+   "id": "ss-243-reworded",
+   "family": "reworded",
+   "chapter": 454,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.025
+  },
+  {
+   "id": "ss-243-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.18
+  },
+  {
+   "id": "ss-248-reworded",
+   "family": "reworded",
+   "chapter": 460,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.869
+  },
+  {
+   "id": "ss-248-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.048
+  },
+  {
+   "id": "ss-250-reworded",
+   "family": "reworded",
+   "chapter": 460,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.734
+  },
+  {
+   "id": "ss-250-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.891
+  },
+  {
+   "id": "ss-251-reworded",
+   "family": "reworded",
+   "chapter": 460,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.904
+  },
+  {
+   "id": "ss-251-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.257
+  },
+  {
+   "id": "ss-255-reworded",
+   "family": "reworded",
+   "chapter": 466,
+   "asked": "at its chapter",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.021
+  },
+  {
+   "id": "ss-255-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.127
+  },
+  {
+   "id": "ss-257-reworded",
+   "family": "reworded",
+   "chapter": 472,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.111
+  },
+  {
+   "id": "ss-257-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.116
+  },
+  {
+   "id": "ss-260-reworded",
+   "family": "reworded",
+   "chapter": 510,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.942
+  },
+  {
+   "id": "ss-260-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.854
+  },
+  {
+   "id": "ss-261-reworded",
+   "family": "reworded",
+   "chapter": 510,
+   "asked": "at its chapter",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.82
+  },
+  {
+   "id": "ss-261-reworded",
+   "family": "reworded",
+   "chapter": 1291,
+   "asked": "later",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.766
+  },
+  {
+   "id": "ss-july-01",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.776
+  },
+  {
+   "id": "ss-july-02",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    true,
+    true,
+    false,
+    false
+   ],
+   "source": "passages",
+   "scope": [
+    1,
+    1291
+   ],
+   "passages": 20,
+   "seconds": 0.993
+  },
+  {
+   "id": "ss-july-03",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    true,
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 1.294
+  },
+  {
+   "id": "ss-july-04",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    true,
+    true,
+    true
+   ],
+   "source": "passages",
+   "scope": [
+    1276,
+    1281
+   ],
+   "passages": 20,
+   "seconds": 0.611
+  },
+  {
+   "id": "ss-july-05",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    false,
+    false
+   ],
+   "source": "passages",
+   "scope": [
+    1231,
+    1291
+   ],
+   "passages": 20,
+   "seconds": 0.723
+  },
+  {
+   "id": "ss-july-06",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    false,
+    false,
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.859
+  },
+  {
+   "id": "ss-july-07",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    false,
+    true
+   ],
+   "source": "passages",
+   "scope": [
+    1,
+    1291
+   ],
+   "passages": 20,
+   "seconds": 1.176
+  },
+  {
+   "id": "ss-july-08",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    true,
+    true,
+    false
+   ],
+   "source": "passages",
+   "scope": [
+    1200,
+    1230
+   ],
+   "passages": 20,
+   "seconds": 0.69
+  },
+  {
+   "id": "ss-july-09",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.872
+  },
+  {
+   "id": "ss-july-10",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.774
+  },
+  {
+   "id": "ss-july-11",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.906
+  },
+  {
+   "id": "ss-july-12",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 20,
+   "seconds": 0.711
+  },
+  {
+   "id": "ss-july-13",
+   "family": "real",
+   "chapter": 1291,
+   "asked": "once",
+   "found": [
+    false,
+    true,
+    false
+   ],
+   "source": "passages",
+   "scope": [
+    1240,
+    1291
+   ],
+   "passages": 20,
+   "seconds": 0.534
+  }
+ ]
+}

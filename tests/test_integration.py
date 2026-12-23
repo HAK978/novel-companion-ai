@@ -154,8 +154,9 @@ def test_every_chapter_gets_a_summary(novel):
     assert status["highest_chapter"] == CHAPTERS
 
 
-# What the shipped search found on 2026-12-22, less one for ties. Raise these when it improves.
-FOUND_AT_LEAST = {"generated": 16, "reworded": 11}  # of 30 questions each
+# What search finds (28 and 26 of 30 on 2026-12-22, by meaning and words together; 17 and 12
+# before, by meaning alone and 5 passages), less one for ties. Raise these when it improves.
+FOUND_AT_LEAST = {"generated": 27, "reworded": 25}
 
 
 def test_search_still_finds_what_it_found_in_a_real_book():

@@ -17,7 +17,7 @@ from conftest import SERVICES
 
 # Calls in this codebase that block: SQLAlchemy connections, Chroma-backed search, and
 # Celery's enqueue (a synchronous round trip to Redis).
-BLOCKING = {"connect", "search_chunks", "delay", "get_collection", "_get_collection"}
+BLOCKING = {"connect", "search_passages", "delay", "get_collection", "_get_collection"}
 
 
 def blocking_calls_in_async_handlers(path):
@@ -63,12 +63,12 @@ class FakeConnection:
 def test_a_slow_search_does_not_stall_other_requests(retrieval_main, monkeypatch):
     entered = threading.Event()
 
-    def slow_search(**kwargs):
+    def slow_search(*args, **kwargs):
         entered.set()
         time.sleep(1.0)
         return []
 
-    monkeypatch.setattr(retrieval_main, "search_chunks", slow_search)
+    monkeypatch.setattr(retrieval_main, "search_passages", slow_search)
     monkeypatch.setattr(retrieval_main, "engine",
                         type("E", (), {"connect": lambda self: FakeConnection()})())
 
@@ -80,7 +80,7 @@ def test_a_slow_search_does_not_stall_other_requests(retrieval_main, monkeypatch
             # moment the fast request can even be sent.
             start = time.perf_counter()
             slow = asyncio.create_task(client.post("/search", json={
-                "query": "q", "current_chapter": 10, "collection_name": "novel_1"}))
+                "query": "q", "current_chapter": 10, "novel_id": 1}))
             while not entered.is_set():  # the slow search is now inside its handler
                 await asyncio.sleep(0.005)
             fast = await client.get("/characters", params={"novel_id": 1, "current_chapter": 10})
