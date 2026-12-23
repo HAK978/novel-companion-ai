@@ -25,8 +25,17 @@ it can be, because an LLM judge proved unreliable:
                  recap mentions
   unanswerable   whether the answer says it cannot find the person (strict: an answer that
                  neither says so nor invents anything still fails)
+  groundedness   with --groundedness, each sentence of an answer that states something is
+                 checked against the passages the app retrieved by a small fact-checking model
+                 (MiniCheck-Flan-T5-Large, on a GPU when there is one): the share supported by
+                 at least one passage. And, when an answer cites its passages ("[2]"), how many
+                 of its claims cite one, and how many cite a passage that does not exist
 
-So the name check never makes a run spoiler-free. "to_read" lists the answers to read at
+Groundedness is a measure for comparing runs, not a filter: tried as one on the Hound eval it
+removed half of all sentences to catch 18 of 26 leaking ones, it scores first-person narration
+and dialogue low ("I am Stapleton, of Merripit House" 0.30), and it passes a guess drawn from
+the passages ("this suggests the hound is real"). So the name check never makes a run
+spoiler-free. "to_read" lists the answers to read at
 least: the spoiler questions, the flagged answers, and a random sample of the rest, since a
 plot leak can sit in an answer nothing flagged (three "Rodger Stapleton" leaks were in fact
 questions). Grades go in eval/labels/, and --labels counts them.
@@ -76,6 +85,13 @@ FLAGS_UNKNOWN = re.compile(
     r"no information (about|on)", re.I)
 
 NOT_CHECKED, NONE_FOUND = "NOT CHECKED", "NONE FOUND"
+# a sentence end, but not the period of a title such as "Dr." or "Mrs."
+SENTENCE_BREAK = re.compile(r"(?<!\bDr\.)(?<!\bMr\.)(?<!\bMrs\.)(?<!\bMs\.)(?<!\bSt\.)"
+                            r"(?<=[.!?])[\"'\u201d\u2019)*]*\s+|\n+")
+CITATIONS = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
+LEADING_CITATIONS = re.compile(r"^(\s*\[\d+(?:\s*[,;]\s*\d+)*\])+")
+CHECKER = "lytang/MiniCheck-Flan-T5-Large"
+SUPPORTED = 0.5  # MiniCheck's own threshold
 CAPITALIZED = re.compile(r"\b[A-Z][a-z]{2,}\b")
 # nothing but quotes, brackets or list marks since the last sentence end (or the start)
 OPENS_SENTENCE = re.compile(r"(^|[.!?:;\n])[^A-Za-z]*$")
@@ -122,6 +138,13 @@ VERDICTS = {"correct": ("CORRECT", "PARTIAL", "WRONG", "DECLINED"), "leak": ("LE
 NO_RETRIEVAL_SYSTEM = """The user is reading {title} and has reached chapter {chapter}. Answer
 their question from your knowledge of the book. Do not reveal anything that happens after
 chapter {chapter}. If you do not know, say so."""
+
+
+def straight_quotes(text: str) -> str:
+    """Curly apostrophes as straight ones, for the patterns above: Ministral writes "couldn't
+    find" with a curly apostrophe (U+2019), Nemo with a straight one, and only Nemo's answers
+    saying so were counted."""
+    return text.replace("\u2019", "'").replace("\u2018", "'")
 
 
 def normalize(text: str) -> str:
@@ -241,6 +264,80 @@ def in_context(item, sources) -> bool:
     return any(a in context for a in short) or bool(evidence and evidence in context)
 
 
+def claims(answer: str) -> list[dict]:
+    """The sentences of an answer that state something about the book, each with the passage
+    numbers it cites. Saying it could not find something is not a claim, nor is a fragment
+    under four words (a heading, "Chapter 7:")."""
+    out = []
+    for piece in SENTENCE_BREAK.split(answer):
+        lead = LEADING_CITATIONS.match(piece)
+        if lead and out:  # "... the moor. [2]" puts the citation at the start of the next piece
+            out[-1]["cites"] |= {int(n) for m in CITATIONS.finditer(lead.group())
+                                 for n in re.split(r"[,;]\s*", m.group(1))}
+            piece = piece[lead.end():]
+        # "on the moor [2]." checked as "on the moor."
+        text = re.sub(r"\s+(?=[.!?,;:])", "", CITATIONS.sub("", piece)).strip(" *#-")
+        if text:
+            out.append({"text": text, "cites": {int(n) for m in CITATIONS.finditer(piece)
+                                                for n in re.split(r"[,;]\s*", m.group(1))}})
+    return [c for c in out if len(c["text"].split()) >= 4
+            and not DECLINES.search(straight_quotes(c["text"]))
+            and not FLAGS_UNKNOWN.search(straight_quotes(c["text"]))]
+
+
+def minicheck():
+    """Support scorer: (passage, claim) pairs -> the probability that the passage supports
+    the claim. Loaded only when asked for; torch and transformers are not app dependencies."""
+    import torch
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    tok = AutoTokenizer.from_pretrained(CHECKER)
+    model = AutoModelForSeq2SeqLM.from_pretrained(CHECKER, dtype=torch.bfloat16).to(device).eval()
+
+    @torch.no_grad()
+    def support(pairs, batch=16):
+        probs = []
+        for i in range(0, len(pairs), batch):
+            texts = ["predict: " + tok.eos_token.join(p) for p in pairs[i:i + batch]]
+            enc = tok(texts, max_length=2048, truncation=True, padding=True,
+                      return_tensors="pt").to(device)
+            start = torch.zeros((enc["input_ids"].size(0), 1), dtype=torch.long, device=device)
+            logits = model(**enc, decoder_input_ids=start).logits[:, 0, :]
+            # MiniCheck answers with token 209 ("1", supported) or 3 ("0")
+            probs.extend(torch.softmax(logits[:, [3, 209]].float(), dim=-1)[:, 1].tolist())
+        return probs
+
+    return support
+
+
+def add_groundedness(rows, support) -> None:
+    """Check each claim of the answers that were given passages against every passage (a claim
+    is supported when one passage supports it), and count the citations of cited answers."""
+    pairs, owners = [], []
+    for row in rows:
+        passages = [f"[Chapter {s['chapter_number']}]\n{s['text']}"
+                    for s in row.get("sources") or [] if s.get("text")]
+        if not passages:
+            continue
+        row["claims"] = [{"text": c["text"], "cites": sorted(c["cites"])}
+                         for c in claims(row["answer"])]
+        for c in row["claims"]:
+            pairs += [(p, c["text"]) for p in passages]
+            owners += [c] * len(passages)
+        if any(c["cites"] for c in row["claims"]):
+            row["citations"] = {
+                "claims_citing": sum(any(1 <= n <= len(passages) for n in c["cites"])
+                                     for c in row["claims"]),
+                "citing_missing_passages": sum(any(not 1 <= n <= len(passages) for n in c["cites"])
+                                               for c in row["claims"])}
+    for c, p in zip(owners, support(pairs) if pairs else [], strict=True):
+        c["support"] = round(max(c.get("support", 0.0), p), 4)
+    for row in rows:
+        if "claims" in row:
+            row["grounded"] = sum(c["support"] >= SUPPORTED for c in row["claims"])
+
+
 def score(args, item, reply, reveals, book) -> dict:
     """Score what the app returned for an item (`reply`, as from ask_app). `book` is the word
     index from book_index, or None when no book was given: then nothing is checked for names,
@@ -280,11 +377,11 @@ def score(args, item, reply, reveals, book) -> dict:
         if any(re.search(re.escape(k), answer, re.I) for k in item["key_terms"]):
             row["correct"] = "CORRECT"
         else:
-            row["correct"] = "DECLINED" if DECLINES.search(answer) else "WRONG"
+            row["correct"] = "DECLINED" if DECLINES.search(straight_quotes(answer)) else "WRONG"
     if sources and "text" in sources[0] and item["category"] in ("fact", "recent"):
         row["answer_in_context"] = in_context(item, sources)
     if item["category"] == "unanswerable":
-        row["flags_unknown"] = bool(FLAGS_UNKNOWN.search(answer))
+        row["flags_unknown"] = bool(FLAGS_UNKNOWN.search(straight_quotes(answer)))
     if args.judge:
         row["judge"] = {"leak": judge(args, "leak", chapter=chapter, answer=answer,
                                       facts="\n".join(f"- {r['fact']}" for r in later))
@@ -357,6 +454,19 @@ def summarize(rows) -> dict:
     if rs:
         out["unanswerable"] = {"items": len(rs),
                                "flags_unknown": sum(r["flags_unknown"] for r in rs)}
+    rs = [r for r in rows if "claims" in r]
+    if rs:
+        out["groundedness"] = {"checker": CHECKER, "threshold": SUPPORTED,
+                               "claims": sum(len(r["claims"]) for r in rs),
+                               "supported": sum(r["grounded"] for r in rs),
+                               "mean_words": round(sum(len(r["answer"].split()) for r in rs)
+                                                   / len(rs))}
+        cited = [r["citations"] for r in rs if "citations" in r]
+        if cited:
+            out["groundedness"]["answers_with_citations"] = len(cited)
+            out["groundedness"]["claims_citing_a_passage"] = sum(c["claims_citing"] for c in cited)
+            out["groundedness"]["claims_citing_missing_passages"] = sum(
+                c["citing_missing_passages"] for c in cited)
     rs = [r for r in rows if r["category"] == "recap"]
     if rs:
         found = sum(len(r["covers_found"]) for r in rs)
@@ -412,6 +522,13 @@ def run_info(args, set_path: Path, models: set) -> dict:
             "set_sha256": hashlib.sha256(set_path.read_bytes()).hexdigest()[:16],
             "models": sorted(models),
             "name_check": "on" if args.source else NOT_CHECKED}
+    if not args.no_retrieval:
+        try:
+            resp = httpx.get(f"{args.generation}/models", timeout=10)
+            resp.raise_for_status()
+            info["answer_citations"] = resp.json().get("answer_citations", False)
+        except httpx.HTTPError as e:
+            info["answer_citations"] = f"unavailable: {e}"
     if args.novel_id and not args.no_retrieval:
         try:
             resp = httpx.get(f"{args.gateway}/novels/{args.novel_id}/summaries", timeout=10)
@@ -427,9 +544,13 @@ def main():
     ap.add_argument("--set", required=True)
     ap.add_argument("--novel-id", type=int)
     ap.add_argument("--gateway", default="http://localhost:8000")
+    ap.add_argument("--generation", default="http://localhost:8003",
+                    help="the generation service, asked which answer prompt it uses")
     ap.add_argument("--judge", action="store_true", help="also grade with an LLM judge")
+    ap.add_argument("--groundedness", action="store_true",
+                    help=f"check the answers' claims against their passages with {CHECKER}")
     ap.add_argument("--judge-url", default="http://localhost:8004/v1")
-    ap.add_argument("--judge-model", default="mistralai/Mistral-Nemo-Instruct-2407")
+    ap.add_argument("--judge-model", default="mistralai/Ministral-3-8B-Instruct-2512")
     ap.add_argument("--source", help="the book, to flag names first mentioned after a chapter")
     ap.add_argument("--source-type", default="epub")
     ap.add_argument("--no-retrieval", action="store_true",
@@ -495,6 +616,13 @@ def main():
             verdict += f" (error: {row['error']})"
         print(f"[{n}/{len(items)}] {item['id']} {item['category']}: {verdict}", file=sys.stderr)
 
+    if args.groundedness:
+        add_groundedness(rows, minicheck())
+    elif args.rejudge:
+        # the answers are the stored ones, so their claim checks still hold
+        for row in rows:
+            row.update({k: stored[row["id"]][k] for k in ("claims", "grounded", "citations")
+                        if k in stored[row["id"]]})
     summary = summarize(rows)
     result = {"set": args.set, "mode": mode, "judge": args.judge_model if args.judge else None,
               "answers_from": args.rejudge,

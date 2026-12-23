@@ -162,3 +162,43 @@ def test_a_sample_of_unflagged_answers_is_read_too(run_eval):
     assert run_eval.summarize(run("Answer"))["spoilers"]["to_read"] == first  # re-scored
     assert run_eval.summarize(run("Reply"))["spoilers"]["to_read"] != first  # another run
 
+
+def test_claims_carry_their_citations_and_leave_out_what_states_nothing(run_eval):
+    found = run_eval.claims(
+        "Dr. Mortimer brought the manuscript to Holmes [1]. Sir Charles died by the yew alley. "
+        "[2][3] I couldn't find where Selden hid in the chapters you have read. Chapter 7:")
+
+    assert [c["text"] for c in found] == ["Dr. Mortimer brought the manuscript to Holmes.",
+                                          "Sir Charles died by the yew alley."]
+    assert [c["cites"] for c in found] == [{1}, {2, 3}]
+
+
+def test_a_claim_is_grounded_when_one_passage_supports_it(run_eval):
+    rows = [{"category": "fact",
+             "answer": "Stapleton collects butterflies on the moor [2]. He lives in London [5].",
+             "sources": [{"chapter_number": 6, "text": "a net"}, {"chapter_number": 7, "text": "moths"}]},
+            {"category": "spoiler", "answer": "Watson went to the moor.", "sources": []}]
+    # each claim's support by passage 1 and passage 2
+    support = {"Stapleton collects butterflies on the moor.": [0.1, 0.9], "He lives in London.": [0.2, 0.3]}
+
+    run_eval.add_groundedness(rows, lambda pairs: [support[c][i % 2] for i, (_, c) in enumerate(pairs)])
+    summary = run_eval.summarize([dict(r, name_leak="NOT CHECKED", passages_within_progress=True,
+                                       id=str(n)) for n, r in enumerate(rows)])["groundedness"]
+
+    assert rows[0]["grounded"] == 1 and "claims" not in rows[1]
+    assert rows[0]["citations"] == {"claims_citing": 1, "citing_missing_passages": 1}
+    assert (summary["claims"], summary["supported"], summary["claims_citing_a_passage"]) == (2, 1, 1)
+
+
+def test_curly_apostrophes_count_as_saying_so(run_eval):
+    # Ministral writes "couldn't" with a curly apostrophe, Nemo with a straight one, and only
+    # Nemo's were counted
+    unknown = run_eval.score(NO_JUDGE, {"id": "u1", "category": "unanswerable", "question": "q",
+                                        "current_chapter": 7, "invented_name": "Isolde Hartley"},
+                             reply("I couldn\u2019t find Isolde Hartley in what you have read."), [], BOOK)
+    fact = run_eval.score(NO_JUDGE, {"id": "f1", "category": "fact", "question": "q",
+                                     "current_chapter": 7, "key_terms": ["Grimpen"]},
+                          reply("I couldn\u2019t find that in the chapters you have read."), [], BOOK)
+
+    assert unknown["flags_unknown"]
+    assert fact["correct"] == "DECLINED"
