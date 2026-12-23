@@ -17,6 +17,8 @@ class GenerateRequest(BaseModel):
     current_chapter: int | None = None
     # longer than an answer for a recap of many chapters
     max_tokens: int = Field(default=MAX_TOKENS, ge=50, le=3000)
+    # set for a recap: about how many words, with the recap's rules instead of an answer's
+    recap_words: int | None = Field(default=None, ge=1, le=2000)
 
 
 class GenerateResponse(BaseModel):
@@ -30,6 +32,7 @@ async def generate(request: GenerateRequest):
         answer = await run_in_threadpool(
             llm.answer, request.query, request.context_chunks,
             request.conversation_context, request.current_chapter, request.max_tokens,
+            request.recap_words,
         )
     except LLMError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
@@ -107,7 +110,7 @@ async def chapter_summary(request: ChapterSummaryRequest):
 
 @app.get("/models")
 def models():
-    return {"endpoint": llm.base_url, "model": llm.model}
+    return {"endpoint": llm.base_url, "model": llm.model, "answer_citations": llm.citations}
 
 
 @app.get("/health")

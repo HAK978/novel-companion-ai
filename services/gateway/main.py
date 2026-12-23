@@ -465,11 +465,19 @@ async def query(request: QueryRequest):
             f"[Chapter {r['chapter_number']}: {r.get('chapter_title', '')}]\n{r['text']}"
             for r in results
         ]
+        # a recap gets a recap's rules and room, as /summarize's do; it used to get an answer's,
+        # under an answer's 800-token cap (Codex's review, 2026-10-27)
+        recap_length = {}
+        if recap:
+            first, last = covered or scope
+            words, max_tokens = _recap_length(last - first + 1)
+            recap_length = {"recap_words": words, "max_tokens": max_tokens}
         gen_data, check = await _generate_checked(client, {
             "query": request.query,
             "context_chunks": context_chunks,
             "conversation_context": request.conversation_context,
             "current_chapter": chapter,
+            **recap_length,
         }, request.novel_id, said=said)
 
     def record_search():
@@ -625,14 +633,11 @@ async def summarize(request: SummarizeRequest):
         first = covered[0] if covered else request.start_chapter
         words, max_tokens = _recap_length(end_ch - first + 1)
         gen_data, _ = await _generate_checked(client, {
-            "query": (
-                f"Recap chapters {first} to {end_ch} in about {words} words: "
-                f"the key events, in chapter order, a sentence or two for each chapter, giving "
-                f"the last chapters as much room as the first."
-            ),
+            "query": f"Recap chapters {first} to {end_ch}.",
             "context_chunks": context,
             "current_chapter": end_ch,
             "max_tokens": max_tokens,
+            "recap_words": words,
         }, request.novel_id, said="")
 
     summary = gen_data.get("answer") or ""

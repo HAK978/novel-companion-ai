@@ -12,7 +12,7 @@ import time, which is why this service had no tests.
 import re
 
 import httpx
-from config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_TIMEOUT
+from config import ANSWER_CITATIONS, LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_TIMEOUT
 
 MAX_TOKENS = 800  # hard cap above the prompt's soft target so answers don't truncate
 TEMPERATURE = 0.3
@@ -37,8 +37,20 @@ class LLMError(RuntimeError):
     """
 
 
+# Measured with Nemo on the Hound eval (live, 3 runs): answers 111 -> 65 words, the same
+# accuracy, plot leaks read 10 -> 6, but only 43% of claims cited a passage, so it stays off
+CITATION_RULES = """
+- End each sentence with the numbers of the passages it comes from, in square brackets: [2], or [1][3]
+- Write only what the passages state: no guesses, explanations or conclusions of your own, and no sentences about the passages themselves
+- If the passages do not answer the question, say only that you couldn't find it in the chapters the reader has read"""
+
+
 def build_prompt(query: str, context_chunks: list[str], conversation_context: str = "",
-                 current_chapter: int | None = None) -> str:
+                 current_chapter: int | None = None, citations: bool = False,
+                 recap_words: int | None = None) -> str:
+    """The question with its passages and the rules. `recap_words` makes it a recap of that
+    length: a recap is judged on covering its chapters, which the brevity rules of an answer
+    work against."""
     parts = []
     if conversation_context:
         parts.append(conversation_context)
@@ -52,15 +64,42 @@ Context:
 
 Instructions:
 {spoiler_rules}
-- Match the depth of the answer to the question: typically 100-400 words
+{_recap_rule(recap_words) if recap_words else _ANSWER_RULE}
+- Write about the story, not about the passages: no passage numbers, no long quotations, no remarks on what the passages leave out beyond saying you couldn't find the answer
+- Plain text only: no Markdown (no bold, italics, headings or bullet lists), since the reader sees it as plain text
 - If this is a follow-up question, use the previous conversation context
 - Passages are labeled with their chapter number; pay attention to it
 - Passages from far-apart chapters describe different points in a long story; do NOT merge them into one narrative. If the question concerns recent or specific events, prefer the passages whose chapters match that timeframe and say which chapters your answer draws from
 - Include specific details, character names, and events
-- Do not pad the answer with filler or a summary conclusion
+- Do not pad the answer with filler or a summary conclusion{CITATION_RULES if citations else ""}
 
 Answer:""")
     return "\n".join(parts)
+
+
+# Ministral-3-8B, under the earlier "match the depth of the answer: typically 100-400 words",
+# averaged 225 words on the Hound set and 317 on Shadow Slave (Nemo 111 and 142), most of it
+# about the passages ("In Passage 1...", "No other passages mention...") and in Markdown
+_ANSWER_RULE = ("- Answer the question in the first sentence, then add only the details that "
+                "help: typically 50-200 words, unless the question asks for a length or for a lot")
+
+
+def _recap_rule(words: int) -> str:
+    return (f"- This is a recap: go through the chapters in order, a sentence or two for each, "
+            f"giving the last chapters as much room as the first: about {words} words")
+
+
+# Markdown the model writes even when asked for plain text (Ministral: "**Chapter 4**" in 20
+# of 51 answers), which the app shows as asterisks: bold and italics around words, heading and
+# quotation marks at the start of a line. A lone asterisk, as in "5 * 3", is left alone.
+_EMPHASIS = re.compile(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"
+                       r"|(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\w*])")
+_LINE_MARK = re.compile(r"^(#{1,6} +|> ?)", re.M)
+
+
+def _plain_text(text: str) -> str:
+    text = _LINE_MARK.sub("", text)
+    return _EMPHASIS.sub(lambda m: m.group(2) or m.group(3), text)
 
 
 def system_prompt(current_chapter: int | None) -> str:
@@ -124,7 +163,10 @@ SUMMARY_PROMPT_VERSION = 1
 # Longer chapters are summarized in equal sections. In one pass, 120 words could not hold a
 # 3,500-word chapter: checked by hand, the model spent them on the opening and dropped the
 # ending (the Hound's chapters 5 and 14), or ran into the reply limit. Chapters of ~1,200 words
-# came out complete.
+# came out complete. (Tried 2026-12-11 with Ministral: one call per chapter, a length budget
+# scaled to the chapter and "say who did or said each thing exactly as the text does". Graded
+# against the chapters it was worse than the stored Nemo summaries: wrong in 9 of 25 Shadow
+# Slave chapters against 5, and 5 of 5 Hound chapters against 3, quoting dialogue at length.)
 SUMMARY_WORDS_PER_CALL = 2500
 SUMMARY_SYSTEM = (
     "You summarize one chapter of a book at a time, for readers who have read up to that "
@@ -150,8 +192,10 @@ def summarize_chapter(llm: "LLMClient", chapter_number: int, text: str) -> str:
     summaries = []
     for i, part in enumerate(parts, 1):
         label = f" (part {i} of {len(parts)})" if len(parts) > 1 else ""
-        summaries.append(llm.complete(chapter_summary_prompt(chapter_number, part, label),
-                                      system=SUMMARY_SYSTEM, max_tokens=400, temperature=0))
+        # plain text, as answers are: Ministral put Markdown in all 15 of the Hound's
+        summaries.append(_plain_text(llm.complete(chapter_summary_prompt(chapter_number, part, label),
+                                                  system=SUMMARY_SYSTEM, max_tokens=400,
+                                                  temperature=0)))
     return "\n\n".join(summaries)
 
 
@@ -162,11 +206,13 @@ class LLMClient:
         model: str = LLM_MODEL,
         api_key: str = LLM_API_KEY,
         timeout: float = LLM_TIMEOUT,
+        citations: bool = ANSWER_CITATIONS,
     ):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self._headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._timeout = timeout
+        self.citations = citations
 
     def complete(self, prompt: str, system: str | None = None, max_tokens: int = MAX_TOKENS,
                  temperature: float = TEMPERATURE) -> str:
@@ -194,12 +240,15 @@ class LLMClient:
         return content.strip()
 
     def answer(self, query: str, context_chunks: list[str], conversation_context: str = "",
-               current_chapter: int | None = None, max_tokens: int = MAX_TOKENS) -> str:
-        """Answer a question from retrieved passages, for a reader at `current_chapter`."""
-        return self.complete(
-            build_prompt(query, context_chunks, conversation_context, current_chapter),
+               current_chapter: int | None = None, max_tokens: int = MAX_TOKENS,
+               recap_words: int | None = None) -> str:
+        """Answer a question from retrieved passages, for a reader at `current_chapter`; with
+        `recap_words`, recap them in about that many words."""
+        return _plain_text(self.complete(
+            build_prompt(query, context_chunks, conversation_context, current_chapter,
+                         citations=self.citations, recap_words=recap_words),
             system=system_prompt(current_chapter), max_tokens=max_tokens,
-        )
+        ))
 
     def status(self) -> dict:
         """Whether the endpoint is reachable and serving the configured model. Never raises."""

@@ -711,9 +711,24 @@ def test_a_recap_asks_for_room_for_every_chapter(client, wire, gateway_main, mon
     client.post("/summarize", json={"novel_id": 4, "start_chapter": 4, "end_chapter": 14})
 
     generate = next(c for c in calls if "/generate" in c["url"])["payload"]
-    assert "about 385 words" in generate["query"]
+    assert generate["recap_words"] == 385
     assert generate["max_tokens"] == 1840
     assert gateway_main._recap_length(60) == (900, 3000)
+
+
+def test_a_recap_asked_as_a_question_gets_a_recaps_room(client, wire, gateway_main, monkeypatch):
+    # /query recaps used to go out as answers: an answer's rules and its 800-token cap
+    calls, _ = wire({"/generate": GENERATED, "/search": SEARCH_HIT})
+    monkeypatch.setattr(gateway_main, "_chapter_summaries", lambda novel_id, s, e: [
+        (n, f"Chapter {n}", f"Summary {n}.") for n in range(s, e + 1)])
+
+    client.post("/query", json={"query": "What happened in the last 3 chapters?", "novel_id": 4,
+                                "current_chapter": 14})
+    client.post("/query", json={"query": "Who is Selden?", "novel_id": 4, "current_chapter": 14})
+
+    recap, answer = [c["payload"] for c in calls if "/generate" in c["url"]]
+    assert (recap["recap_words"], recap["max_tokens"]) == gateway_main._recap_length(3)
+    assert "recap_words" not in answer and "max_tokens" not in answer
 
 
 @pytest.mark.parametrize("reply", [

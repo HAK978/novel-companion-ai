@@ -11,7 +11,7 @@ import pytest
 from conftest import SERVICES, load_module
 from fastapi.testclient import TestClient
 
-MODEL = "mistralai/Mistral-Nemo-Instruct-2407"
+MODEL = "mistralai/Ministral-3-8B-Instruct-2512"
 
 
 def completion(text):
@@ -110,7 +110,7 @@ def test_extraction_prompt_is_sent_as_written(service, endpoint):
     prompt = sent[0]["json"]["messages"][0]["content"]
     assert prompt.startswith("You are a precise entity extractor")
     assert "Based on the following passages" not in prompt
-    assert "100-400 words" not in prompt
+    assert "Answer the question in the first sentence" not in prompt
 
 
 def test_extraction_reads_json_inside_a_code_fence(service, endpoint):
@@ -301,3 +301,74 @@ def test_a_caller_can_ask_for_a_longer_answer(service, endpoint):
     service.post("/generate", json={"query": "q", "context_chunks": ["c"], "max_tokens": 1000})
 
     assert sent[0]["json"]["max_tokens"] == 1000
+
+
+def test_the_standard_prompt_asks_for_no_citations(service, endpoint):
+    sent, _ = endpoint
+    service.post("/generate", json={"query": "q", "context_chunks": ["c"], "current_chapter": 5})
+
+    assert "square brackets" not in sent[0]["json"]["messages"][-1]["content"]
+    assert service.get("/models").json()["answer_citations"] is False
+
+
+def test_with_citations_on_answers_cite_their_passages(monkeypatch, endpoint):
+    monkeypatch.setenv("ANSWER_CITATIONS", "1")
+    service = TestClient(load_module("generation", "main.py", alias="generation_cited").app)
+    sent, _ = endpoint
+    service.post("/generate", json={"query": "q", "context_chunks": ["c"], "current_chapter": 5})
+
+    prompt = sent[0]["json"]["messages"][-1]["content"]
+    assert "End each sentence with the numbers of the passages" in prompt
+    assert "Never reveal, hint at, or confirm" in prompt  # on top of the spoiler rules
+    assert service.get("/models").json()["answer_citations"] is True
+
+
+def test_answers_are_asked_for_plain_text_about_the_story(service, endpoint):
+    # Ministral wrote **bold** and "In Passage 1 ..." into half its answers; the app shows
+    # answers as plain text, and passage numbers mean nothing to the reader
+    sent, _ = endpoint
+    service.post("/generate", json={"query": "q", "context_chunks": ["c"], "current_chapter": 5})
+
+    prompt = sent[0]["json"]["messages"][-1]["content"]
+    assert "no Markdown" in prompt
+    assert "no passage numbers" in prompt
+    assert "unless the question asks for a length" in prompt  # recaps ask for theirs
+
+
+def test_a_recap_gets_a_recaps_rules_not_an_answers(service, endpoint):
+    # under the answer's "first sentence, 50-200 words", recaps dropped whole chapters' events
+    sent, _ = endpoint
+    service.post("/generate", json={"query": "Recap chapters 4 to 6.", "context_chunks": ["c"],
+                                    "current_chapter": 6, "recap_words": 150})
+    service.post("/generate", json={"query": "q", "context_chunks": ["c"], "current_chapter": 6})
+
+    recap, answer = (s["json"]["messages"][-1]["content"] for s in sent)
+    assert "about 150 words" in recap and "chapters in order" in recap
+    assert "first sentence" not in recap
+    assert "first sentence" in answer and "This is a recap" not in answer
+    assert "no Markdown" in recap  # the shared rules still apply
+
+
+@pytest.mark.parametrize("raw,shown", [
+    ("In **Chapter 4**, Holmes reads *The Times*.", "In Chapter 4, Holmes reads The Times."),
+    ("## Summary\n> “Grimpen,” he said.", "Summary\n“Grimpen,” he said."),
+    ("It was __very__ late; 5 * 3 is 15.", "It was very late; 5 * 3 is 15."),
+])
+def test_markdown_the_model_writes_anyway_is_taken_out(service, endpoint, raw, shown):
+    # Ministral put "**Chapter 4**" in answers despite the rule; the app shows plain text
+    _, replies = endpoint
+    replies["post"] = completion(raw)
+
+    body = service.post("/generate", json={"query": "q", "context_chunks": ["c"]}).json()
+
+    assert body["answer"] == shown
+
+
+def test_chapter_summaries_are_stored_as_plain_text(service, endpoint):
+    _, replies = endpoint
+    replies["post"] = completion("In **Chapter 12**, Sunny crosses the *old* bridge.")
+
+    body = service.post("/chapter-summary",
+                        json={"chapter_number": 12, "chapter_text": CHAPTER_TEXT}).json()
+
+    assert body["summary"] == "In Chapter 12, Sunny crosses the old bridge."

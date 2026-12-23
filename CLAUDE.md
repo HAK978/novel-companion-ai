@@ -64,9 +64,15 @@ character questions are answered through search.
   is left ("his wife, Beryl Garcia" → "his wife, Beryl"), otherwise the whole sentence.
 - **Generation** (8003) — `services/generation/`. One OpenAI-compatible client
   (`llm_client.py`) configured by `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY`; the default
-  is the compose `vllm` service (`http://vllm:8000/v1`, host port 8004). No GPU code: an
+  is the compose `vllm` service (`http://vllm:8000/v1`, host port 8004) serving
+  Ministral-3-8B-Instruct-2512 (FP8 weights; see Gotchas for why). No GPU code: an
   unreachable endpoint is a 502 and `/health` says degraded. Answers send spoiler rules as a
-  system message plus the reader's chapter. Endpoints: /generate, /extract-entities, /chapter-summary, /models, /health.
+  system message plus the reader's chapter. A request with `recap_words` is a recap: the
+  prompt swaps the answer's brevity rule for one about covering the chapters in order.
+  Answers and chapter summaries come back as plain text (`_plain_text` takes out the Markdown
+  the model writes anyway). `ANSWER_CITATIONS=1` asks answers to cite their passages ("[2]"),
+  measured and left off (see Gotchas). Endpoints: /generate, /extract-entities,
+  /chapter-summary, /models, /health.
 - **MCP** — `services/mcp/server.py`, 8 tools over stdio. Spoiler rule enforced
   server-side: content tools resolve stored progress and clamp requested chapters to it.
 - **Frontend** (3000) — `frontend/`, Next.js + TypeScript + Tailwind.
@@ -89,6 +95,8 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
 - **Start everything:** `docker compose up -d` (all but the model); after code changes
   `docker compose up -d --build`. The model: `scripts/start_vllm.sh` (idle GPU, ~2 min to
   healthy); `docker compose stop vllm` releases the GPU. Never leave it running unattended.
+  It takes `VLLM_GPU_MEMORY` of the card (0.45 by default: 10 GB of weights and ~86k tokens
+  of cache); a larger model needs more (Nemo 12B ran at 0.65).
 - **Database state:** `docker compose run --rm migrate python scripts/migrate.py --status`.
 - **Chapter summaries:** need the model served; tasks retry every 5 min while it is not.
   Extend or backfill: `curl -X POST localhost:8001/summaries -H 'content-type: application/json'
@@ -144,9 +152,12 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   after changing that, or old recaps keep being served. `use_cache: false` (what the
   evaluation sends) neither reads nor writes it.
 - **Recaps get their own length.** `_recap_length` asks for ~35 words a chapter and allows
-  about four times that in tokens: Nemo writes roughly double what it is asked, and under the
-  answer cap (800) an 11-chapter recap was cut off before its last chapters in 3 of 3 runs.
-  An answer stopped by the token limit is trimmed to its last full sentence (`complete`).
+  about four times that in tokens: both models wrote 1-3x what they were asked (Nemo 0.8-3.9x,
+  Ministral 1.0-3.1x on the Hound recaps), and under the answer cap (800) an 11-chapter recap
+  was cut off before its last chapters in 3 of 3 runs. /summarize, /catch-me-up and /query
+  recaps all send it as `recap_words` with its token cap (/query recaps used to go out as
+  answers). Untested: a 60-chapter recap asks for 900 words, and a 3x overshoot would pass the
+  3,000-token cap. An answer stopped by the token limit is trimmed to its last full sentence.
 - **The prompt is part of the spoiler defense.** A model may know a famous book: at chapter
   5 of the Hound it named the culprit from memory 7/20 times until the rules went into the
   system message (0/40 on those four questions; on a wider set it still hints at later plot
@@ -243,14 +254,53 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   that a reveal is coming.
 - Map-reduce over many chapters with Nemo has poor precision: it reports "relevant" notes for
   every block, then merges them into confident lists. Search first, then read what was found.
+- **The answering model was chosen by measurement** (2026-11-10 and 11-18; Hound set, 3 runs
+  each, and the 262 Shadow Slave questions). Ministral-3-8B-Instruct-2512 replaced Mistral Nemo
+  12B: 52 of 75 fact answers right and 11 wrong (Nemo 50 and 17), said it couldn't find a
+  made-up person 16 of 30 times (Nemo 0), recaps 38 of 45 terms (39), 106 words (111), median
+  2.6 s (5.3), and about 3 plot leaks in the answers read (Nemo 10, from memory: "Rodger",
+  "the hound is a real animal"). Behind: recent-events questions 7 of 15 (10; two of Nemo's
+  came from naming "Rodger Baskerville" from memory) and Shadow Slave groundedness 66% (78%).
+  Compared under Nemo's prompt, Qwen3-4B and Ministral-3-3B trailed Ministral-3-8B on recent
+  questions (6 and 7 of 15, against 9) and recaps (38 and 40 of 45, against 43). Under that
+  prompt Ministral-3-8B wrote 225 words, mostly about the passages ("In Passage 1...") and in
+  Markdown, which the app shows as asterisks: hence `_ANSWER_RULE` and `_plain_text`.
+- **Ministral writes worse chapter summaries than Nemo; the stored ones are Nemo's.** Graded
+  sentence by sentence against the chapters (`eval/labels/summary-grades-2026-12-11.json`,
+  graded by Claude, local because it quotes Shadow Slave): Nemo's stored summaries are wrong in 5 of 25 Shadow Slave chapters and 3
+  of 5 Hound chapters, mostly crediting an act or a remark to the wrong person or turning a
+  statement around. Ministral's, one call per chapter with a "who did what exactly as the
+  text does" prompt: 9 of 25 and 5 of 5, quoting dialogue at length (Hound: 17 wrong sentences
+  against Nemo's 7; split in halves as today, 13). That change is reverted, and the summary
+  worker is stopped until summaries have a writer that measures as well as Nemo (`docker
+  compose up -d` starts it again: stop it after). MiniCheck
+  cannot score summaries: it flagged 6 of 15 wrong sentences and 76 of 197 right ones, and
+  scored the wrong-person errors 0.94-0.98 (every name in them is in the chapter). Stored
+  summaries record their model.
+- **A restarted model repeats its answers.** vLLM seeds its sampler at startup, so the n-th
+  eval run after a restart reproduces the n-th run of the last session (29-30 of 47 answers
+  word for word) until a request differs; runs within one session never repeat. Runs from
+  two sessions with the same prompts are not independent samples.
+- **Patterns on answers need straight quotes.** Ministral writes "couldn't" with a curly
+  apostrophe; `DECLINES` and `FLAGS_UNKNOWN` only matched Nemo's straight one, so its declines
+  and its "can't find" answers went uncounted until `straight_quotes` (2026-11-18).
+- **Citations and claim checking were measured, not adopted.** With `ANSWER_CITATIONS=1`
+  (Nemo, Hound x3): answers 111 -> 65 words, plot leaks read 10 -> 6, same accuracy, but only
+  43% of claims cited a passage and 7 cited passages that do not exist. MiniCheck as a filter
+  (drop sentences their passages do not support) caught 18 of 26 leaking sentences only by
+  dropping half of all sentences; it scores first-person narration low and passes guesses.
+  It stays as an evaluation measure (`run_eval.py --groundedness`).
 
 ## Roadmap
 
 Next, in order: hybrid keyword + vector search (names embed poorly, and BM25 beat vector
-search on a name-heavy question); an unknown-person check from `book_words` (asked about
-someone who never appears, the app still answers); recaps over 60 chapters from summaries of
-summaries; the character graph through schema-constrained extraction; streaming responses
-and tracing. The detailed plan is `ROADMAP.md`, local and gitignored.
+search on a name-heavy question); a question planner that splits multi-part questions and
+searches each part; an unknown-person check from `book_words` (asked about someone who never
+appears, the app does not say so 14 of 30 times); recaps over 60 chapters from summaries of
+summaries, with a test that they fit their token cap; the character graph through
+schema-constrained extraction; streaming responses and tracing. The detailed plan is
+`ROADMAP.md`, local and gitignored; the research behind it is
+`handoff/2026-10-30-claude-pipeline-redesign-research.md`.
 
 `AGENTS.md` points other coding agents (Codex) to this file and repeats its hard rules; keep
 the two in step. Notes between agents (audits, specs, replies) live in `handoff/`, local and

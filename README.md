@@ -6,9 +6,9 @@
 
 A self-hosted AI reading companion. It answers questions, recaps what you've read and looks
 up characters from the chapters you've reached, with guardrails for a model that may already
-know how the book ends. Built as FastAPI services around a RAG pipeline and a local LLM (Mistral
-Nemo 12B on vLLM), with an evaluation harness behind every change and an MCP server that
-lets Claude use it as a set of tools.
+know how the book ends. Built as FastAPI services around a RAG pipeline and a local LLM
+(Ministral 3 8B on vLLM), with an evaluation harness behind every change and an MCP server
+that lets Claude use it as a set of tools.
 
 ![A reader at chapter 5 asks two questions: one answered from chapter 3 with sources, one about the ending that the app declines](docs/demo.png)
 
@@ -103,7 +103,7 @@ questions about people who don't exist, scored in code (see [Evaluation](#evalua
 ## Stack
 
 FastAPI · Celery · Redis · PostgreSQL 16 · ChromaDB · `all-MiniLM-L6-v2` embeddings (ONNX,
-pinned in code) · vLLM serving Mistral Nemo 12B · Next.js + TypeScript + Tailwind ·
+pinned in code) · vLLM serving Ministral 3 8B · Next.js + TypeScript + Tailwind ·
 Docker Compose
 
 ## MCP server
@@ -135,7 +135,7 @@ claude mcp add novel-companion --scope user \
 ## Running it
 
 Needs Docker with Compose. The language model can be any OpenAI-compatible endpoint: by
-default Compose serves Mistral Nemo with vLLM on an NVIDIA GPU, or set `LLM_BASE_URL`,
+default Compose serves Ministral 3 8B with vLLM on an NVIDIA GPU, or set `LLM_BASE_URL`,
 `LLM_MODEL` and `LLM_API_KEY` in `.env` to use a hosted model and skip the GPU.
 
 ```bash

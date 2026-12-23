@@ -182,8 +182,10 @@ services:
     environment:
       # the vllm service below by default; any OpenAI-compatible endpoint otherwise
       LLM_BASE_URL: ${LLM_BASE_URL:-http://vllm:8000/v1}
-      LLM_MODEL: ${LLM_MODEL:-mistralai/Mistral-Nemo-Instruct-2407}
+      LLM_MODEL: ${LLM_MODEL:-mistralai/Ministral-3-8B-Instruct-2512}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      # 1: answers cite their passages, while that prompt is being measured
+      ANSWER_CITATIONS: ${ANSWER_CITATIONS:-0}
 
   # --- Language model, optional: needs a GPU, so it starts only with `--profile gpu`.
   # It lives on the compose network rather than on the host because containers may not be
@@ -198,9 +200,12 @@ services:
     # As the host user, so anything it writes into the mounted caches stays the user's
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     command:
-      - ${LLM_MODEL:-mistralai/Mistral-Nemo-Instruct-2407}
+      - ${LLM_MODEL:-mistralai/Ministral-3-8B-Instruct-2512}
       - --max-model-len=16384
-      - --gpu-memory-utilization=0.65
+      # share of the GPU's memory to take. 0.45 of a 48 GB card leaves the default model (10 GB
+      # of FP8 weights) ~80k tokens of cache, enough for the summary worker's 16 calls in
+      # flight, and the rest of a shared card free; a larger model needs more (Nemo 12B: 0.65)
+      - --gpu-memory-utilization=${VLLM_GPU_MEMORY:-0.45}
     environment:
       HOME: /tmp
       # the host UID has no entry in the image's /etc/passwd, so getpass.getuser() (used by
