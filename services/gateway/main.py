@@ -1,6 +1,7 @@
 import asyncio
 import re
 from datetime import UTC, datetime
+from typing import NamedTuple
 
 import httpx
 from config import (
@@ -75,6 +76,12 @@ class QueryResponse(BaseModel):
     # "withheld" when the answer, or a chapter summary it drew on, named something the reader
     # has not reached and it was taken out; never what, since that would be the spoiler
     spoiler_check: str = "clean"
+
+
+class PassagesResponse(BaseModel):
+    passages: list[ChunkResult]
+    source: str  # as in QueryResponse
+    scope: list[int] | None
 
 
 class IngestRequest(BaseModel):
@@ -415,60 +422,85 @@ def _check(resp, service: str) -> None:
         raise HTTPException(status_code=502, detail=f"{service} service failed")
 
 
-@app.post("/query", response_model=QueryResponse)
-async def query(request: QueryRequest):
+class Evidence(NamedTuple):
+    """What a question is to be answered from."""
+    passages: list[dict]
+    scope: tuple[int, int] | None  # the chapters the question limits itself to
+    recap: bool = False
+    covered: tuple[int, int] | None = None  # the chapters whose summaries a recap read
+    withheld: bool = False  # something unread was taken out of those summaries
+    refusal: str = ""  # the reply to a question about a chapter past the reader's
+
+    @property
+    def source(self) -> str:
+        return "chapter summaries" if self.covered else "passages"
+
+
+async def _find_evidence(client, request: QueryRequest, said: str) -> Evidence:
+    """The chapter summaries or searched passages for a question, none past the reader."""
     chapter = request.current_chapter
-    said = f"{request.query} {request.conversation_context}"
     scope = _question_scope(request.query, chapter)
     if scope and scope[0] > chapter:
         # the same reply for every chapter past the reader's, before any search
-        return QueryResponse(answer=f"You haven't reached chapter {scope[0]} yet.", sources=[],
-                             scope=list(scope))
+        return Evidence([], scope, refusal=f"You haven't reached chapter {scope[0]} yet.")
     recap = _is_recap(request.query)
-    if recap and scope is None:
-        scope = (max(1, chapter - RECENT_CHAPTERS + 1), chapter)
-    covered, stored = None, []
     if recap:
+        scope = scope or (max(1, chapter - RECENT_CHAPTERS + 1), chapter)
         # search has no sense of time (asked at chapter 1291 it offered chapters 527 and 398 as
         # "the last few"), so a recap reads the summaries of its chapters in order, the last
         # RECAP_FROM_SUMMARIES_MAX of them when it asks for more, and says so
         covered = (max(scope[0], scope[1] - RECAP_FROM_SUMMARIES_MAX + 1), scope[1])
         stored = await run_in_threadpool(_chapter_summaries, request.novel_id, *covered)
-        covered = covered if stored else None
-    async with httpx.AsyncClient(timeout=120) as client:
-        summaries_withheld = 0
         if stored:
-            stored, summaries_withheld = await _withheld_summaries(
-                client, request.novel_id, chapter, stored, said=said)
-            results = [{"text": summary, "chapter_number": n, "chapter_title": title,
-                        "relevance_score": 1.0} for n, title, summary in stored]
-        else:
-            # within the question's chapters when it names some: a recap whose summaries were
-            # missing used to search the whole book, and present older events as recent
-            retrieval_resp = await client.post(f"{RETRIEVAL_SERVICE_URL}/search", json={
-                "query": request.query,
-                "current_chapter": scope[1] if scope else chapter,
-                "n_results": request.n_results,
-                "collection_name": f"novel_{request.novel_id}",
-                **({"min_chapter": scope[0]} if scope else {}),
-            })
-            _check(retrieval_resp, "Retrieval")
-            results = retrieval_resp.json().get("results", [])
+            stored, withheld = await _withheld_summaries(client, request.novel_id, chapter, stored,
+                                                         said=said)
+            return Evidence([{"text": summary, "chapter_number": n, "chapter_title": title,
+                              "relevance_score": 1.0} for n, title, summary in stored],
+                            scope, recap, covered, bool(withheld))
+    # within the question's chapters when it names some: a recap whose summaries were missing
+    # used to search the whole book, and present older events as recent
+    resp = await client.post(f"{RETRIEVAL_SERVICE_URL}/search", json={
+        "query": request.query,
+        "current_chapter": scope[1] if scope else chapter,
+        "n_results": request.n_results,
+        "collection_name": f"novel_{request.novel_id}",
+        **({"min_chapter": scope[0]} if scope else {}),
+    })
+    _check(resp, "Retrieval")
+    return Evidence(resp.json().get("results", []), scope, recap)
 
-        if not results:
-            return QueryResponse(answer=None, sources=[], scope=list(scope) if scope else None)
+
+@app.post("/passages", response_model=PassagesResponse)
+async def passages(request: QueryRequest):
+    """What /query would answer a question from, without asking the model: to measure search on
+    its own (eval/run_search.py), which needs no GPU."""
+    async with httpx.AsyncClient(timeout=60) as client:
+        found = await _find_evidence(client, request, said=request.query)
+    return PassagesResponse(passages=found.passages, source=found.source,
+                            scope=list(found.scope) if found.scope else None)
+
+
+@app.post("/query", response_model=QueryResponse)
+async def query(request: QueryRequest):
+    chapter = request.current_chapter
+    said = f"{request.query} {request.conversation_context}"
+    async with httpx.AsyncClient(timeout=120) as client:
+        found = await _find_evidence(client, request, said)
+        scope = list(found.scope) if found.scope else None
+        if not found.passages:
+            return QueryResponse(answer=found.refusal or None, sources=[], scope=scope)
 
         # Label each passage with its chapter so the model can see (and say)
         # when retrieved passages come from distant parts of the story
         context_chunks = [
             f"[Chapter {r['chapter_number']}: {r.get('chapter_title', '')}]\n{r['text']}"
-            for r in results
+            for r in found.passages
         ]
         # a recap gets a recap's rules and room, as /summarize's do; it used to get an answer's,
         # under an answer's 800-token cap (Codex's review, 2026-10-27)
         recap_length = {}
-        if recap:
-            first, last = covered or scope
+        if found.recap:
+            first, last = found.covered or found.scope
             words, max_tokens = _recap_length(last - first + 1)
             recap_length = {"recap_words": words, "max_tokens": max_tokens}
         gen_data, check = await _generate_checked(client, {
@@ -486,7 +518,7 @@ async def query(request: QueryRequest):
                     INSERT INTO search_history (novel_id, query, results_count, timestamp)
                     VALUES (:nid, :q, :c, :ts)
                 """),
-                {"nid": request.novel_id, "q": request.query, "c": len(results),
+                {"nid": request.novel_id, "q": request.query, "c": len(found.passages),
                  "ts": datetime.now(UTC)},
             )
             conn.commit()
@@ -494,15 +526,15 @@ async def query(request: QueryRequest):
     await run_in_threadpool(record_search)
 
     answer = gen_data.get("answer")
-    if recap and answer:
-        answer += _recap_note(scope, covered)
+    if found.recap and answer:
+        answer += _recap_note(found.scope, found.covered)
     return QueryResponse(
         answer=answer,
         model_used=gen_data.get("model_used", "none"),
-        sources=results,
-        source="chapter summaries" if stored else "passages",
-        scope=list(scope) if scope else None,
-        spoiler_check="withheld" if summaries_withheld else check,
+        sources=found.passages,
+        source=found.source,
+        scope=scope,
+        spoiler_check="withheld" if found.withheld else check,
     )
 
 

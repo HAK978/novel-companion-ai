@@ -17,7 +17,7 @@ that lets Claude use it as a set of tools.
 | | |
 |---|---|
 | **Scale** | Shadow Slave: 3,025 chapters, 3.7M words, indexed in 11 minutes. Early chapters are searchable within seconds while the rest loads |
-| **Retrieval** | Small-to-big retrieval raised retrieval recall (the passage holding the answer among those returned) from 42% to 53% on 262 generated Shadow Slave questions (p < 0.001) |
+| **Retrieval** | Small-to-big retrieval raised retrieval recall (the passage holding the answer among those returned) from 42% to 53% on 262 generated Shadow Slave questions, each asked at the chapter that holds the answer (p < 0.001) |
 | **Answers** | Answers to 30 Hound questions went from 56% to 68% right (graded against the book, mean of 3 runs, partly right counted as half), with fewer wrong answers |
 | **Spoiler safety** | Retrieval never searches unread chapters, and a name filter removes names the reader hasn't reached. A model that knows the book can still hint at later plot points, so evaluation runs are checked by reading answers, not by counting names |
 | **Evaluation** | A golden question set scored in code. An LLM judge matched reference labels on only 30 of 47 spoiler calls, so it was replaced |
@@ -264,6 +264,17 @@ stored answers and `--labels` measures the scoring against graded answers
 (`labels/hound.json`). `--no-retrieval` asks the model directly instead, as a chatbot would be
 asked.
 
+`run_search.py` measures search on its own, with no model: each question goes to the gateway's
+`/passages`, which finds evidence exactly as `/query` does, and counts when the passages hold the
+quotes its answer rests on. Questions drafted by a model repeat the wording of the passage they
+were drafted from, so each also comes reworded, the way a reader who half remembers would ask it,
+and the set for Shadow Slave (kept local) adds questions really asked while reading. CI ingests
+*The Hound of the Baskervilles* and fails if search finds less than it did.
+
+```bash
+python eval/run_search.py --set eval/sets/hound.search.jsonl --novel-id 4
+```
+
 The numbers in Highlights come from these sets, measured the same way before and after each
 change: retrieval on 262 questions generated from Shadow Slave's first 600 chapters (found
 when a returned passage covers the sentence the answer came from;
@@ -278,5 +289,6 @@ python eval/run_eval.py --set eval/sets/hound.jsonl --novel-id 4 \
 
 ## Data
 
-No novel text is included here. Chapter content belongs to its authors; the ingestion
+No copyrighted novel text is included here: `eval/books/hound.json` is *The Hound of the
+Baskervilles* (1902), in the public domain. Chapter content belongs to its authors; the ingestion
 adapters read from a local directory you point them at.

@@ -604,6 +604,34 @@ def test_a_chapter_not_reached_is_refused_before_any_search(client, wire):
     assert calls == []
 
 
+@pytest.mark.parametrize("question", ["Who is Nephis?", "What happened in the last 3 chapters?",
+                                      "Who did Sunny fight in chapters 3 to 5?"])
+def test_passages_are_the_ones_an_answer_is_given(client, wire, gateway_main, monkeypatch, question):
+    # search is measured through /passages, so it must find what /query answers from
+    monkeypatch.setattr(gateway_main, "_chapter_summaries", summaries_of_every_chapter)
+    request = {"query": question, "novel_id": 3, "current_chapter": 1291}
+    calls, _ = wire({"/search": SEARCH_HIT, "/generate": GENERATED})
+
+    found = client.post("/passages", json=request).json()
+    assert not any("/generate" in c["url"] for c in calls)
+    answered = client.post("/query", json=request).json()
+
+    assert (found["passages"], found["source"], found["scope"]) == (
+        answered["sources"], answered["source"], answered["scope"])
+    searches = [c["payload"] for c in calls if "/search" in c["url"]]
+    assert searches[:len(searches) // 2] == searches[len(searches) // 2:]
+
+
+def test_passages_past_the_reader_are_none(client, wire):
+    calls, _ = wire({})
+
+    body = client.post("/passages", json={"query": "What happens in chapter 1300?", "novel_id": 3,
+                                          "current_chapter": 1291}).json()
+
+    assert body == {"passages": [], "source": "passages", "scope": [1300, 1291]}
+    assert calls == []
+
+
 def test_a_failed_search_is_an_error_not_an_empty_answer(client, wire):
     wire({"/search": FakeResponse({"detail": "down"}, status_code=500)})
 

@@ -105,17 +105,18 @@ def search_chunks(
 
 def _chunk_texts(collection, keys: list[tuple[int, int]]) -> dict[tuple[int, int], str]:
     """Whole chunks, put back together from their windows. A chunk stored before windows is
-    its own single window."""
+    its own single window. Their chapters are read whole and the chunks picked out here: asking
+    Chroma for each (chapter, chunk) pair took most of a search's time."""
     if not keys:
         return {}
-    conditions = [{"$and": [{"chapter_number": chapter}, {"chunk_index": chunk}]}
-                  for chapter, chunk in keys]
-    got = collection.get(where=conditions[0] if len(conditions) == 1 else {"$or": conditions},
+    got = collection.get(where={"chapter_number": {"$in": sorted({chapter for chapter, _ in keys})}},
                          include=["documents", "metadatas"])
+    wanted = set(keys)
     windows: dict[tuple[int, int], list[tuple[int, str]]] = {}
     for document, metadata in zip(got["documents"], got["metadatas"], strict=True):
         key = (metadata["chapter_number"], metadata.get("chunk_index", 0))
-        windows.setdefault(key, []).append((metadata.get("window_index", 0), document))
+        if key in wanted:
+            windows.setdefault(key, []).append((metadata.get("window_index", 0), document))
     return {key: " ".join(text for _, text in sorted(parts)) for key, parts in windows.items()}
 
 

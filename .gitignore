@@ -55,6 +55,7 @@ data/novels/*
 
 # Evaluation set for a public-domain book (other books' sets stay local)
 !eval/sets/hound.jsonl
+!eval/sets/hound.search.jsonl
 
 # Experiment outputs and grades derived from copyrighted books
 eval/experiments/out/

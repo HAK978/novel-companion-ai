@@ -33,10 +33,10 @@ class FakeCollection:
         }
 
     def get(self, where, include):
-        keys = [c["$and"] for c in where.get("$or", [where])]
-        return {"documents": ["passage text"] * len(keys),
-                "metadatas": [{"chapter_number": k[0]["chapter_number"],
-                               "chunk_index": k[1]["chunk_index"]} for k in keys]}
+        chapters = where["chapter_number"]["$in"]
+        return {"documents": ["passage text"] * self._count * len(chapters),
+                "metadatas": [{"chapter_number": c, "chunk_index": i}
+                              for c in chapters for i in range(self._count)]}
 
 
 @pytest.fixture

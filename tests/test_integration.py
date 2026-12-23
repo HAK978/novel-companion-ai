@@ -15,6 +15,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -30,6 +31,7 @@ pytestmark = [
 
 GATEWAY = os.environ.get("GATEWAY_URL", "http://localhost:8000")
 DATA_DIR = os.environ.get("NOVEL_DATA_DIR")
+EVAL = Path(__file__).resolve().parents[1] / "eval"
 CHAPTERS = 12
 STUB = os.environ.get("LLM_STUB", "1") == "1"
 
@@ -150,6 +152,37 @@ def test_every_chapter_gets_a_summary(novel):
 
     assert status["summarized"] == CHAPTERS, status
     assert status["highest_chapter"] == CHAPTERS
+
+
+# What the shipped search found on 2026-12-22, less one for ties. Raise these when it improves.
+FOUND_AT_LEAST = {"generated": 16, "reworded": 11}  # of 30 questions each
+
+
+def test_search_still_finds_what_it_found_in_a_real_book():
+    """The Hound of the Baskervilles, ingested and searched as a reader's book is, with the real
+    embedding model: a change to chunking, embedding or ranking that loses evidence fails here.
+    Reworded questions are the ones to watch (see eval/run_search.py)."""
+    if not DATA_DIR:
+        pytest.skip("NOVEL_DATA_DIR must name the host directory mounted at /novels")
+    sys.path.insert(0, str(EVAL))
+    import run_search
+
+    book = Path(DATA_DIR) / f"e2e-hound-{uuid.uuid4().hex[:8]}.json"
+    shutil.copy(EVAL / "books" / "hound.json", book)
+    questions = [json.loads(line) for line in (EVAL / "sets" / "hound.search.jsonl").open()]
+    novel_id = httpx.post(f"{GATEWAY}/novels", json={"title": "Hound"}, timeout=30).json()["id"]
+    try:
+        task = httpx.post(f"{GATEWAY}/ingest/from-source", timeout=30, json={
+            "novel_id": novel_id, "source_type": "local_json", "source_path": f"/novels/{book.name}",
+        }).json()
+        assert wait_for(task["task_id"])["result"]["chapters_succeeded"] == 15
+        rows = run_search.run(GATEWAY, novel_id, questions, parallel=4)
+    finally:
+        httpx.delete(f"{GATEWAY}/novels/{novel_id}", timeout=30)
+        book.unlink()
+
+    found = {s["family"]: s["complete"] for s in run_search.summarize(rows)}
+    assert all(found[family] >= least for family, least in FOUND_AT_LEAST.items()), found
 
 
 def test_deleting_a_novel_removes_it_and_nothing_else(novel):

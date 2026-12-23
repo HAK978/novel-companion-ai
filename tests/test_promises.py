@@ -243,6 +243,17 @@ def test_an_answer_keeps_to_the_readers_chapters(app, novel, question, source):
 
 
 @pytest.mark.parametrize("novel", MET)
+@pytest.mark.parametrize("question", ["Who waited in chapters 3 to 9?", "What has happened so far?"])
+def test_the_passages_for_a_question_keep_to_the_readers_chapters(app, novel, question):
+    # what the evaluation reads, found as an answer's evidence is, without the model
+    response = app.client.post("/passages", json={"query": question, "novel_id": novel,
+                                                  "current_chapter": READER})
+
+    assert not app.prompts
+    check_keeps_to(app, response, novel, READER)
+
+
+@pytest.mark.parametrize("novel", MET)
 def test_an_answer_names_everyone_met_so_far_and_no_one_else(app, novel):
     answer = query(app, "Who waited at the gate?", novel).json()["answer"]
 

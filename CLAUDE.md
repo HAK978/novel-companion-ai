@@ -10,7 +10,8 @@ character questions are answered through search.
 
 - **Gateway** (8000) — `services/gateway/main.py`. Single entry point, routes via
   httpx.AsyncClient, CORS enabled. Endpoints: /novels CRUD, /ingest, /ingest/from-source,
-  /query, /characters/list, /characters/{name}, /summarize, /catch-me-up, /progress,
+  /query, /passages (what /query would answer from, without the model), /characters/list,
+  /characters/{name}, /summarize, /catch-me-up, /progress,
   /health (aggregated). Answers and range summaries go through `_generate_checked`, which
   has retrieval take out names the reader has not reached; /query reports `spoiler_check`
   ("withheld" or "clean"), never the names. Asking the model to rewrite without them was
@@ -252,6 +253,17 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   mentioned after the reader's chapter; reveal patterns only flag answers for review (they
   overfit when written against graded answers). Check any scoring change with
   `run_eval.py --rejudge <results> --labels eval/labels/hound.json`.
+- **Judge search on reworded and real questions** (`eval/run_search.py`: no model, 30 s; it asks the
+  gateway's `/passages`, which finds evidence as `/query` does). Questions drafted from a passage
+  repeat its words, and asking at the chapter that holds the answer is the easiest place. On
+  2026-12-22 the shipped search found the evidence for 56 of 100 generated Shadow Slave questions
+  asked there, 42 from chapter 1291, 33 when reworded, and all that was needed for 1 of 13
+  questions the reader really asked (24% of their parts). `--compare` counts gains and losses
+  against an earlier run. Sets: `hound.search.jsonl` (30 questions and the same reworded),
+  `shadow-slave.search.jsonl` (local, it quotes the book: 100, the same reworded, and 13 from the
+  July search history with 40 parts; rewording and quotes by Claude). CI runs the Hound's in the
+  composed stack against `FOUND_AT_LEAST` in `tests/test_integration.py`: raise it when search
+  improves.
 - **No name leak is not no spoiler.** The name check found 7 of the 21 labelled leaks, and
   only 1 of the 13 in the app's own answers: the rest give away plot points about what the
   reader already knows. In the three 2026-10-10 runs the model, from memory, called

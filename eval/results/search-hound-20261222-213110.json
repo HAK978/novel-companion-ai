@@ -1,0 +1,806 @@
+{
+ "set": "eval/sets/hound.search.jsonl",
+ "note": "as shipped: vectors, 5 passages (10 for broad questions)",
+ "date": "2026-12-22T21:31:10",
+ "revision": "78529cf-dirty",
+ "summary": [
+  {
+   "family": "generated",
+   "asked": "once",
+   "questions": 30,
+   "complete": 17,
+   "parts_found": 0.567,
+   "passages": 5
+  },
+  {
+   "family": "reworded",
+   "asked": "once",
+   "questions": 30,
+   "complete": 12,
+   "parts_found": 0.4,
+   "passages": 5.2
+  }
+ ],
+ "results": [
+  {
+   "id": "hound-003",
+   "family": "generated",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.996
+  },
+  {
+   "id": "hound-004",
+   "family": "generated",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 1.037
+  },
+  {
+   "id": "hound-005",
+   "family": "generated",
+   "chapter": 2,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.892
+  },
+  {
+   "id": "hound-006",
+   "family": "generated",
+   "chapter": 3,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 1.086
+  },
+  {
+   "id": "hound-007",
+   "family": "generated",
+   "chapter": 7,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.983
+  },
+  {
+   "id": "hound-008",
+   "family": "generated",
+   "chapter": 11,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.668
+  },
+  {
+   "id": "hound-009",
+   "family": "generated",
+   "chapter": 10,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.778
+  },
+  {
+   "id": "hound-010",
+   "family": "generated",
+   "chapter": 9,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.621
+  },
+  {
+   "id": "hound-014",
+   "family": "generated",
+   "chapter": 13,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.517
+  },
+  {
+   "id": "hound-015",
+   "family": "generated",
+   "chapter": 7,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.454
+  },
+  {
+   "id": "hound-016",
+   "family": "generated",
+   "chapter": 12,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.773
+  },
+  {
+   "id": "hound-019",
+   "family": "generated",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.702
+  },
+  {
+   "id": "hound-021",
+   "family": "generated",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.94
+  },
+  {
+   "id": "hound-022",
+   "family": "generated",
+   "chapter": 10,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 1.333
+  },
+  {
+   "id": "hound-024",
+   "family": "generated",
+   "chapter": 7,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.534
+  },
+  {
+   "id": "hound-025",
+   "family": "generated",
+   "chapter": 11,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.469
+  },
+  {
+   "id": "hound-026",
+   "family": "generated",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.835
+  },
+  {
+   "id": "hound-027",
+   "family": "generated",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.974
+  },
+  {
+   "id": "hound-031",
+   "family": "generated",
+   "chapter": 10,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.757
+  },
+  {
+   "id": "hound-032",
+   "family": "generated",
+   "chapter": 13,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.858
+  },
+  {
+   "id": "hound-033",
+   "family": "generated",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.844
+  },
+  {
+   "id": "hound-034",
+   "family": "generated",
+   "chapter": 12,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.568
+  },
+  {
+   "id": "hound-042",
+   "family": "generated",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.432
+  },
+  {
+   "id": "hound-043",
+   "family": "generated",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.35
+  },
+  {
+   "id": "hound-044",
+   "family": "generated",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.186
+  },
+  {
+   "id": "hound-045",
+   "family": "generated",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.273
+  },
+  {
+   "id": "hound-049",
+   "family": "generated",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.292
+  },
+  {
+   "id": "hound-050",
+   "family": "generated",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.999
+  },
+  {
+   "id": "hound-051",
+   "family": "generated",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.646
+  },
+  {
+   "id": "hound-052",
+   "family": "generated",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.412
+  },
+  {
+   "id": "hound-003-reworded",
+   "family": "reworded",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.856
+  },
+  {
+   "id": "hound-004-reworded",
+   "family": "reworded",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.429
+  },
+  {
+   "id": "hound-005-reworded",
+   "family": "reworded",
+   "chapter": 2,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 10,
+   "seconds": 1.097
+  },
+  {
+   "id": "hound-006-reworded",
+   "family": "reworded",
+   "chapter": 3,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.886
+  },
+  {
+   "id": "hound-007-reworded",
+   "family": "reworded",
+   "chapter": 7,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.426
+  },
+  {
+   "id": "hound-008-reworded",
+   "family": "reworded",
+   "chapter": 11,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.611
+  },
+  {
+   "id": "hound-009-reworded",
+   "family": "reworded",
+   "chapter": 10,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.469
+  },
+  {
+   "id": "hound-010-reworded",
+   "family": "reworded",
+   "chapter": 9,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.379
+  },
+  {
+   "id": "hound-014-reworded",
+   "family": "reworded",
+   "chapter": 13,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.433
+  },
+  {
+   "id": "hound-015-reworded",
+   "family": "reworded",
+   "chapter": 7,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.274
+  },
+  {
+   "id": "hound-016-reworded",
+   "family": "reworded",
+   "chapter": 12,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.263
+  },
+  {
+   "id": "hound-019-reworded",
+   "family": "reworded",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.501
+  },
+  {
+   "id": "hound-021-reworded",
+   "family": "reworded",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.924
+  },
+  {
+   "id": "hound-022-reworded",
+   "family": "reworded",
+   "chapter": 10,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.777
+  },
+  {
+   "id": "hound-024-reworded",
+   "family": "reworded",
+   "chapter": 7,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.922
+  },
+  {
+   "id": "hound-025-reworded",
+   "family": "reworded",
+   "chapter": 11,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.82
+  },
+  {
+   "id": "hound-026-reworded",
+   "family": "reworded",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.6
+  },
+  {
+   "id": "hound-027-reworded",
+   "family": "reworded",
+   "chapter": 8,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.933
+  },
+  {
+   "id": "hound-031-reworded",
+   "family": "reworded",
+   "chapter": 10,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.724
+  },
+  {
+   "id": "hound-032-reworded",
+   "family": "reworded",
+   "chapter": 13,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.705
+  },
+  {
+   "id": "hound-033-reworded",
+   "family": "reworded",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.345
+  },
+  {
+   "id": "hound-034-reworded",
+   "family": "reworded",
+   "chapter": 12,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.413
+  },
+  {
+   "id": "hound-042-reworded",
+   "family": "reworded",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.304
+  },
+  {
+   "id": "hound-043-reworded",
+   "family": "reworded",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.399
+  },
+  {
+   "id": "hound-044-reworded",
+   "family": "reworded",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.324
+  },
+  {
+   "id": "hound-045-reworded",
+   "family": "reworded",
+   "chapter": 14,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.303
+  },
+  {
+   "id": "hound-049-reworded",
+   "family": "reworded",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.32
+  },
+  {
+   "id": "hound-050-reworded",
+   "family": "reworded",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.329
+  },
+  {
+   "id": "hound-051-reworded",
+   "family": "reworded",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    false
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.25
+  },
+  {
+   "id": "hound-052-reworded",
+   "family": "reworded",
+   "chapter": 15,
+   "asked": "once",
+   "found": [
+    true
+   ],
+   "source": "passages",
+   "scope": null,
+   "passages": 5,
+   "seconds": 0.268
+  }
+ ]
+}

@@ -53,6 +53,16 @@ def test_a_match_late_in_a_chunk_returns_the_whole_chunk(retrieval_search, store
         (3, "The chunk opens on the moor. Its end holds the alpha clue.")]
 
 
+def test_only_the_chunks_found_come_back_not_the_rest_of_their_chapters(retrieval_search, store):
+    store(3, 0, ["Nothing here.", "Nor here."])
+    store(3, 1, ["The alpha clue.", "And what follows it."])
+    store(4, 1, ["Not this one."])
+
+    results = search(retrieval_search, "alpha", n_results=1)
+
+    assert [r["text"] for r in results] == ["The alpha clue. And what follows it."]
+
+
 def test_each_chunk_comes_once_ranked_by_its_best_window(retrieval_search, store):
     store(1, 0, ["alpha first", "alpha again", "and alpha a third time"])
     store(2, 0, ["no keyword here"])
