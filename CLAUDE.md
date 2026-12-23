@@ -97,7 +97,9 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
 
 - **Start everything:** `docker compose up -d` (all but the model); after code changes
   `docker compose up -d --build`. The model: `scripts/start_vllm.sh` (idle GPU, ~2 min to
-  healthy); `docker compose stop vllm` releases the GPU. Never leave it running unattended.
+  healthy); `docker compose stop vllm` releases the GPU, only from this directory: from another it
+  fails, and a script that hid the error left the model running. Check with `docker ps`. Never leave
+  it running unattended.
   It takes `VLLM_GPU_MEMORY` of the card (0.45 by default: 10 GB of weights and ~86k tokens
   of cache); a larger model needs more (Nemo 12B ran at 0.65).
 - **Database state:** `docker compose run --rm migrate python scripts/migrate.py --status`.
@@ -274,6 +276,16 @@ Each novel gets its own ChromaDB collection (`novel_{id}`).
   July search history with 40 parts; rewording and quotes by Claude). CI runs the Hound's in the
   composed stack against `FOUND_AT_LEAST` in `tests/test_integration.py`: raise it when search
   improves.
+- **20 passages answer better than 5** (Ministral, 2026-12-22, `eval/results/passages-5-or-20-
+  20261222.json`). Graded by Claude with the number hidden: the Hound's 30 questions 23.0 → 26.5
+  right, reworded 13.0 → 23.5 (+35 points, 95% 22 to 50; none worse); of the 13 questions really
+  asked, better on 9 and worse on 1. Told about a made-up person it said it couldn't find them 25
+  of 30 times (14). 3.6 s instead of 2.6. Of 21 answers to spoiler questions, read in full, one
+  hinted at a later plot point: at chapter 5 it had Holmes suggest the hound was "a real animal,
+  perhaps a specially trained" one, which is the model's memory, not the text (2 such with 5).
+  Still weak: a question that assumes something that never happened gets it invented (both answers
+  to "what terror were they summoning" did), and who is absent is guessed from the passages at
+  hand. Key terms passed 2 wrong answers of 16 read.
 - **No name leak is not no spoiler.** The name check found 7 of the 21 labelled leaks, and
   only 1 of the 13 in the app's own answers: the rest give away plot points about what the
   reader already knows. In the three 2026-10-10 runs the model, from memory, called

@@ -17,8 +17,8 @@ that lets Claude use it as a set of tools.
 | | |
 |---|---|
 | **Scale** | Shadow Slave: 3,025 chapters, 3.7M words, indexed in 11 minutes. Early chapters are searchable within seconds while the rest loads |
-| **Retrieval** | Small-to-big retrieval raised retrieval recall (the passage holding the answer among those returned) from 42% to 53% on 262 generated Shadow Slave questions, each asked at the chapter that holds the answer (p < 0.001) |
-| **Answers** | Answers to 30 Hound questions went from 56% to 68% right (graded against the book, mean of 3 runs, partly right counted as half), with fewer wrong answers |
+| **Retrieval** | Searching by meaning and by words, with 20 passages instead of 5, finds 60% of the evidence for questions really asked while reading instead of 24%, and for 53 of 100 reworded Shadow Slave questions instead of 33, in about 0.3 s |
+| **Answers** | On 30 Hound questions worded the way a reader would ask them, answers from 20 passages were 78% right against 43% from 5 (graded blind against the book, partly right counted as half) |
 | **Spoiler safety** | Retrieval never searches unread chapters, and a name filter removes names the reader hasn't reached. A model that knows the book can still hint at later plot points, so evaluation runs are checked by reading answers, not by counting names |
 | **Evaluation** | A golden question set scored in code. An LLM judge matched reference labels on only 30 of 47 spoiler calls, so it was replaced |
 | **Fully local** | Embeddings, LLM, vector store and databases run on one machine. No paid APIs |
@@ -42,7 +42,8 @@ really asked while reading, that took the evidence found from 24% to 60%.
 
 **Small-to-big retrieval.** The embedding model reads only the first 256 tokens of a text,
 so each 400-word passage is indexed as smaller windows. Search ranks the windows and hands
-the model the whole passages they belong to. Four designs were benchmarked on the same
+the model the whole passages they belong to. That raised the share of 262 generated Shadow Slave
+questions whose passage was found from 42% to 53%. Four designs were benchmarked on the same
 questions before this one shipped (`eval/experiments/chunk_windows.py`).
 
 **Guardrails against the model's memory.** A model may already know a famous book. Asked at
@@ -281,11 +282,10 @@ python eval/run_search.py --set eval/sets/hound.search.jsonl --novel-id 4
 ```
 
 The numbers in Highlights come from these sets, measured the same way before and after each
-change: retrieval on 262 questions generated from Shadow Slave's first 600 chapters (found
-when a returned passage covers the sentence the answer came from;
-`eval/experiments/chunk_windows.py`), and answers on the Hound's 30 factual questions,
-graded against the book. Both sets were used while building the app, so they show what a change did
-rather than how it would do on questions it has never seen.
+change: search with `run_search.py`, and answers graded against the book by an AI model that was
+not told which setup wrote them (`eval/results/passages-5-or-20-20261222.json`). The sets were
+used while building the app, so they show what a change did rather than how it would do on
+questions it has never seen.
 
 ```bash
 python eval/run_eval.py --set eval/sets/hound.jsonl --novel-id 4 \
